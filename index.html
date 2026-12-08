@@ -148,7 +148,71 @@ input[type=file]::file-selector-button{font:600 12px 'Inter',sans-serif;backgrou
 .toast.urg{background:#3B0D12;border-color:var(--bad);color:#fff;font-weight:600}
 .toast.info{background:#0F2E2B;border-color:var(--teal);color:#fff;font-weight:600}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
-@media(max-width:640px){header{padding:10px 16px}main{padding:16px 16px 120px}.info,.grid2{grid-template-columns:1fr}}
+/* dashboard */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+.kpi .k{font-size:11px;color:var(--mute);text-transform:uppercase;font-weight:600;letter-spacing:.05em}
+.kv{font-size:30px;font-weight:700;margin:6px 0 4px;line-height:1.15;overflow-wrap:anywhere}
+.kv-s{font-size:19px}
+.ks{font-size:12px;color:var(--mute)}
+.var{font-weight:700;font-size:12px;white-space:nowrap}
+.var.bom{color:#53C556}.var.ruim{color:#FCA5A5}.var.igual{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:14px;min-width:0}
+.card h3{margin:0 0 4px;font-size:16px}
+.card h5{margin:18px 0 8px;font-size:12px;text-transform:uppercase;color:var(--mute);letter-spacing:.05em}
+.card .lead{color:var(--mute);font-size:13px;margin-bottom:14px}
+.dgrid{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.dgrid .card{margin-bottom:14px}
+.pr,.pr-h{display:grid;grid-template-columns:minmax(150px,240px) 1fr 52px 52px 70px;gap:10px;align-items:center;padding:6px 8px;border-radius:8px}
+.pr{cursor:pointer}.pr:hover{background:var(--card2)}.pr.on{background:rgba(51,140,237,.10)}
+.pr-h{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.pr-n{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr-b{height:14px;background:var(--card2);border-radius:4px;overflow:hidden}
+.pr-b i{display:block;height:100%;background:#338ced;border-radius:0 4px 4px 0}
+.pr-v{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.foco{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.05em;color:#000;background:var(--amber);border-radius:3px;padding:1px 4px;margin-right:6px;vertical-align:1px}
+.ob{padding:9px 0;border-bottom:1px solid rgba(61,54,96,.5);font-size:13px}
+#dOutros{max-height:420px;overflow:auto}
+.chips-t{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip-t{font:500 12px 'Inter',sans-serif;background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:5px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip-t.on{color:var(--ink);border-color:var(--roxo-light);background:var(--card2)}
+.chip-t i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip-t i.vazio{border:1px solid var(--dim)}
+#dLinhas{overflow-x:auto}
+#dLinhas text.ax{fill:#9B96C0;font:11px 'Inter',sans-serif}
+#dLinhas text.mk{fill:#000;font:700 11px 'Inter',sans-serif}
+#dLinhas .hv{cursor:crosshair}
+#dLinhas .hv:hover{fill:rgba(255,255,255,.04)}
+.seg{display:inline-flex;background:var(--input);border:1px solid var(--line);border-radius:8px;padding:3px}
+.seg button{font:600 13px 'Inter',sans-serif;background:none;border:0;color:var(--mute);padding:6px 14px;border-radius:6px;cursor:pointer}
+.seg button.on{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--roxo-light)}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);cursor:pointer}
+.chk input{accent-color:var(--roxo);width:16px;height:16px}
+.mform{display:grid;grid-template-columns:150px 220px 1fr 180px auto;gap:10px;align-items:end;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0}
+.mform input,.mform select{width:100%}
+table.mini{width:100%;min-width:0;border-collapse:collapse;font-size:13px}
+table.mini th{background:transparent;padding:8px;border-bottom:1px solid var(--line);font-size:11px}
+table.mini td{padding:8px;border-bottom:1px solid rgba(61,54,96,.5);cursor:default}
+table.mini tr:hover{background:transparent}
+table.mini .num{text-align:right;font-variant-numeric:tabular-nums}
+table.mini tr.tot td{font-weight:700;border-top:1px solid var(--line)}
+.wrapx{overflow-x:auto}
+.cmp{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}
+.cmp .grp{display:flex;flex-wrap:wrap;min-width:0;max-width:100%;gap:8px;align-items:flex-end;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.cmp .grp b{font-size:13px;align-self:center;margin-right:4px}
+.cmp .grp input{width:150px;max-width:100%}
+table.calor{border-collapse:separate;border-spacing:3px;min-width:0;width:auto;font-size:11px}
+table.calor th{background:transparent;padding:0 0 4px;font-size:10px;text-align:center;border:0;color:var(--dim);font-weight:500}
+table.calor td{padding:0;border:0;cursor:default}
+table.calor tr:hover{background:transparent}
+table.calor td i{display:block;width:16px;height:16px;border-radius:3px;border:1px solid rgba(255,255,255,.06)}
+table.calor .cl-n{padding-right:10px;white-space:nowrap;font-size:12px;color:var(--ink);max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.leg-calor{display:flex;align-items:center;gap:3px;margin-top:8px}
+.leg-calor i{width:14px;height:10px;border-radius:2px;display:inline-block}
+.leg-calor .sub{margin:0 6px}
+.tip{position:fixed;z-index:90;display:none;background:#0F0D1A;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;color:var(--ink);pointer-events:none;max-width:340px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.dgrid{grid-template-columns:1fr}.mform{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){header{padding:10px 16px}main{padding:16px 16px 120px}.info,.grid2,.kpis,.mform{grid-template-columns:1fr}.pr,.pr-h{grid-template-columns:120px 1fr 40px 44px 54px;gap:6px}}
 </style>
 </head>
 <body>
@@ -159,6 +223,7 @@ input[type=file]::file-selector-button{font:600 12px 'Inter',sans-serif;backgrou
 </header>
 
 <main>
+ <div id="listaView">
   <div class="sub-tabs" id="subTabs" style="display:none">
     <button data-sub="recebidos">Recebidos <span class="cnt" id="cntRec"></span></button>
     <button data-sub="abertos">Abertos pelo SAC <span class="cnt" id="cntAb"></span></button>
@@ -191,7 +256,80 @@ input[type=file]::file-selector-button{font:600 12px 'Inter',sans-serif;backgrou
     </table>
   </div>
   <button class="btn more" id="more" style="display:none">Carregar mais</button>
+ </div>
+
+ <section id="dashView" style="display:none">
+  <div class="bar">
+    <div class="f"><label>Período</label><select id="dPreset">
+      <option value="mes">Este mês</option><option value="mespass">Mês passado</option><option value="30">Últimos 30 dias</option>
+      <option value="90" selected>Últimos 90 dias</option><option value="180">Últimos 180 dias</option><option value="custom">Personalizado</option></select></div>
+    <div class="f"><label>De</label><input type="date" id="dDe"></div>
+    <div class="f"><label>Até</label><input type="date" id="dAte"></div>
+    <div class="f"><label>Agrupar por</label><div class="seg" id="dGrupo" data-g="semana"><button data-g="semana" class="on">Semana</button><button data-g="mes">Mês</button></div></div>
+    <label class="chk"><input type="checkbox" id="dIgnora" checked> Desconsiderar cancelados e "não pertence ao setor"</label>
+    <div class="spacer"></div>
+    <span class="setor">Financeiro</span>
+  </div>
+
+  <div class="kpis" id="dKpis"></div>
+
+  <div class="dgrid">
+    <div class="card">
+      <h3>1. O que mais aparece</h3>
+      <div class="lead">Tipos de demanda do maior para o menor. Os marcados com <span class="foco">80%</span> somam 80% do volume: é por eles que vale começar. Clique num tipo para ver a evolução.</div>
+      <div class="pr-h"><div>Tipo</div><div></div><div style="text-align:right">Qtd</div><div style="text-align:right">%</div><div style="text-align:right">Acum.</div></div>
+      <div id="dPareto"></div>
+    </div>
+    <div class="card">
+      <h3>Outros assuntos</h3>
+      <div class="lead">Problemas que ainda não têm tipo próprio. Um assunto que se repete aqui merece virar um tipo novo, para poder ser medido.</div>
+      <div id="dOutros"></div>
+    </div>
+  </div>
+
+  <div class="card" id="dEvolucao">
+    <h3>2. Está diminuindo?</h3>
+    <div class="lead">Quantidade de chamados por semana ou por mês, conforme o agrupamento escolhido no topo. As linhas pontilhadas em amarelo são as ações registradas abaixo; passe o mouse para ver os números.</div>
+    <div class="chips-t" id="dChips"></div>
+    <div id="dLinhas"></div>
+    <div class="sub" id="dNotaParcial" style="margin-top:4px"></div>
+    <h5>Ações implantadas: antes x depois</h5>
+    <div class="lead" style="margin-bottom:0">Registre cada solução implantada. O painel compara a média de chamados por dia útil antes e depois da data, sempre com o mesmo número de dias úteis dos dois lados (até 60).</div>
+    <div class="mform">
+      <div class="f"><label>Data da ação</label><input type="date" id="mData"></div>
+      <div class="f"><label>Tipo de demanda</label><select id="mTipo"></select></div>
+      <div class="f"><label>O que foi feito</label><input id="mDesc" placeholder="Ex.: boleto passou a ser enviado por e-mail automaticamente"></div>
+      <div class="f"><label>Seu nome</label><select id="mWho"></select></div>
+      <button class="btn pri" id="mOk">Registrar ação</button>
+    </div>
+    <div class="wrapx" id="dMarcos"></div>
+  </div>
+
+  <div class="card">
+    <h3>3. Comparar dois períodos</h3>
+    <div class="lead">Variação de cada tipo entre dois períodos, pela média por dia útil (justo mesmo quando os períodos têm tamanhos diferentes). Mostra o efeito das ações e também problemas novos que começaram a crescer.</div>
+    <div class="cmp">
+      <div class="grp"><b>A</b><div class="f"><label>De</label><input type="date" id="cADe"></div><div class="f"><label>Até</label><input type="date" id="cAAte"></div></div>
+      <div class="grp"><b>B</b><div class="f"><label>De</label><input type="date" id="cBDe"></div><div class="f"><label>Até</label><input type="date" id="cBAte"></div></div>
+    </div>
+    <div class="wrapx" id="dComp"></div>
+  </div>
+
+  <div class="card">
+    <h3>4. Por que se repete</h3>
+    <div class="lead">Pistas para chegar à causa de cada tipo, dentro do período escolhido no topo.</div>
+    <h5>Em que dia do mês cada tipo aparece</h5>
+    <div class="lead" style="margin-bottom:8px">Concentrações em certos dias apontam para causas ligadas ao calendário, como vencimentos.</div>
+    <div class="wrapx" id="dCalor"></div>
+    <h5>Clientes que mais aparecem em um tipo</h5>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><select id="dTipoCli"></select><span id="dCliResumo" style="font-size:13px"></span></div>
+    <div class="wrapx" id="dCli"></div>
+    <h5>NFs e pedidos com mais de um chamado</h5>
+    <div class="wrapx" id="dRep"></div>
+  </div>
+ </section>
 </main>
+<div class="tip" id="tip"></div>
 
 <div class="overlay" id="ov"></div>
 <aside class="drawer" id="drawer">
@@ -502,6 +640,7 @@ function precisaAtencao(c, aba, sub){
 function renderTabs(){
   const n = (aba, sub) => DB.chamados.filter(c => precisaAtencao(c, aba, sub)).length || '';
   const abas = [['MEUS','Meus chamados', '']].concat(SET_KEYS.map(k => [k, SETORES[k], k === 'SAC' ? (Number(n('SAC','recebidos') || 0) + Number(n('SAC','abertos') || 0)) || '' : n(k)]));
+  abas.push(['DASH', 'Dashboard', '']);
   $('#tabs').innerHTML = abas.map(([k, l, c]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${esc(l)}<span class="cnt">${c}</span></button>`).join('');
   $('#subTabs').style.display = S.tab === 'SAC' ? 'flex' : 'none';
   $('#cntRec').textContent = n('SAC','recebidos'); $('#cntAb').textContent = n('SAC','abertos');
@@ -511,6 +650,7 @@ $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if(b) setT
 $('#subTabs').onclick = e => { const b = e.target.closest('[data-sub]'); if(!b) return; S.sub = b.dataset.sub; ls.set('cco_sub', S.sub); renderFiltros(); S.shown = PAGE; render(); };
 function setTab(t){
   S.tab = t; ls.set('cco_tab', t); closeDrawer(); renderFiltros(); S.shown = PAGE; render();
+  if(t === 'DASH') carregarMarcos().then(() => { montaFormMarco(); renderDash(); });
 }
 
 // ---------- filtros ----------
@@ -571,6 +711,9 @@ function filtrar(){
   return lista;
 }
 function render(){
+  const dash = S.tab === 'DASH';
+  $('#listaView').style.display = dash ? 'none' : ''; $('#dashView').style.display = dash ? '' : 'none';
+  if(dash){ renderTabs(); montaFormMarco(); renderDash(); return; }
   renderTabs();
   const lista = filtrar(), vis = lista.slice(0, S.shown);
   $('#rows').innerHTML = !vis.length ? `<tr><td colspan="10" class="empty">Nenhum chamado encontrado</td></tr>` : vis.map(({ r, s }) => `
@@ -1025,9 +1168,347 @@ document.addEventListener('click', e => {
   (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('Copiado: ' + v, 'ok')).catch(() => toast('Copiado: ' + v, 'ok'));
 }, true);
 
+// =====================================================================
+// DASHBOARD · demandas do Financeiro (o que mais aparece e se está caindo)
+// =====================================================================
+const CORES = ['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'];   // validadas no fundo escuro
+const RAMPA = ['#1a2c55','#0f4a96','#1757ac','#1b64be','#2370cd','#257de0','#338ced','#519ced','#6aabf1','#84b9f3'];
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const D = { marcos: [], marcosErro: null, cor: {}, sel: null, tipoCli: '' };
+const diaBR = ms => new Date(ms - BRT).toISOString().slice(0, 10);       // 'AAAA-MM-DD' no horário de Brasília
+const msDia = s => Date.parse(s + 'T00:00:00-03:00');
+const hoje = () => diaBR(Date.now());
+const addDias = (s, n) => diaBR(msDia(s) + n * DIA + 12 * H);
+const fmtDia = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
+const fmtNum = (v, d = 1) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtPct = v => fmtNum(v * 100, 0) + '%';
+// conta só a partir do primeiro dia com chamados no sistema (antes disso o sistema não existia)
+function uteisComDados(de, ate){ const ini = D.primeiroDia && de < D.primeiroDia ? D.primeiroDia : de; return ini > ate ? 0 : diasUteis(ini, ate); }
+const parcial = de => D.primeiroDia && de < D.primeiroDia;
+function diasUteis(de, ate){                 // inclusivo, nunca conta dias futuros
+  const fim = ate > hoje() ? hoje() : ate; let n = 0;
+  for(let s = de; s <= fim; s = addDias(s, 1)){ const w = new Date(msDia(s) + 12 * H).getUTCDay(); if(w !== 0 && w !== 6) n++; }
+  return n;
+}
+function uteisAntes(dataStr, n){            // os n dias úteis imediatamente antes da data
+  let s = addDias(dataStr, -1), ok = 0, ini = s;
+  while(ok < n){ const w = new Date(msDia(s) + 12 * H).getUTCDay(); if(w !== 0 && w !== 6){ ok++; ini = s; } s = addDias(s, -1); }
+  return [ini, addDias(dataStr, -1)];
+}
+function uteisDepois(dataStr, n){
+  let s = dataStr, ok = 0, fim = s;
+  while(ok < n){ const w = new Date(msDia(s) + 12 * H).getUTCDay(); if(w !== 0 && w !== 6){ ok++; fim = s; } s = addDias(s, 1); }
+  return [dataStr, fim];
+}
+const semanaDe = s => { const w = new Date(msDia(s) + 12 * H).getUTCDay(); return addDias(s, -((w + 6) % 7)); };   // segunda-feira
+const chaveBalde = (s, g) => g === 'mes' ? s.slice(0, 7) : semanaDe(s);
+const rotuloBalde = (k, g) => g === 'mes' ? MESES[+k.slice(5, 7) - 1] + '/' + k.slice(2, 4) : k.slice(8, 10) + '/' + k.slice(5, 7);
+
+// chamados do Financeiro que contam como demanda
+function baseDash(){
+  const ignora = $('#dIgnora').checked;
+  return DB.chamados.filter(c => c.setor === 'FIN' && (!ignora || (c.status !== 'Cancelado' && c.motivo_encerramento !== 'nao_pertence')))
+    .map(c => ({ c, dia: diaBR(Date.parse(c.created_at)) }));
+}
+const noPeriodo = (rows, de, ate) => rows.filter(r => r.dia >= de && r.dia <= ate);
+function contaTipos(rows){ const m = new Map(); rows.forEach(r => m.set(r.c.tipo || '(sem tipo)', (m.get(r.c.tipo || '(sem tipo)') || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR')); }
+const tiposFin = () => [...new Set(DB.tipos.filter(t => t.setor === 'FIN').map(t => t.tipo).concat(DB.chamados.filter(c => c.setor === 'FIN').map(c => c.tipo)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+// cor fixa por tipo enquanto estiver selecionado (a cor segue o tipo, não a posição)
+function corDo(tipo){
+  if(D.cor[tipo]) return D.cor[tipo];
+  const usadas = new Set(Object.values(D.cor)); const livre = CORES.find(c => !usadas.has(c)) || CORES[0];
+  return (D.cor[tipo] = livre);
+}
+
+// ---------- período ----------
+function aplicaPreset(){
+  const p = $('#dPreset').value, h = hoje();
+  let de, ate = h;
+  if(p === 'mes') de = h.slice(0, 8) + '01';
+  else if(p === 'mespass'){ const f = addDias(h.slice(0, 8) + '01', -1); de = f.slice(0, 8) + '01'; ate = f; }
+  else if(p === '30') de = addDias(h, -29);
+  else if(p === '90') de = addDias(h, -89);
+  else if(p === '180') de = addDias(h, -179);
+  else return;                                // personalizado: mantém as datas digitadas
+  $('#dDe').value = de; $('#dAte').value = ate;
+}
+function periodo(){
+  let de = $('#dDe').value, ate = $('#dAte').value;
+  if(!de || !ate){ $('#dPreset').value = '90'; aplicaPreset(); de = $('#dDe').value; ate = $('#dAte').value; }
+  if(de > ate) [de, ate] = [ate, de];
+  return [de, ate];
+}
+
+// ---------- tooltip único ----------
+const tip = () => $('#tip');
+document.addEventListener('mousemove', e => {
+  const el = e.target.closest && e.target.closest('[data-tip]');
+  if(!el){ tip().style.display = 'none'; return; }
+  tip().innerHTML = el.dataset.tip; tip().style.display = 'block';
+  const r = tip().getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if(x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+  if(y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+  tip().style.left = x + 'px'; tip().style.top = y + 'px';
+});
+
+// ---------- desenho ----------
+function renderDash(){
+  if(S.tab !== 'DASH') return;
+  const [de, ate] = periodo();
+  const g = $('#dGrupo').dataset.g || 'semana';
+  const base = baseDash(), rows = noPeriodo(base, de, ate);
+  const todosFin = DB.chamados.filter(c => c.setor === 'FIN');
+  D.primeiroDia = todosFin.length ? todosFin.reduce((m, c) => { const x = diaBR(Date.parse(c.created_at)); return x < m ? x : m; }, '9999') : null;
+  const uteis = Math.max(1, uteisComDados(de, ate));
+  const tipos = contaTipos(rows), total = rows.length;
+
+  // período anterior do mesmo tamanho
+  const nDias = Math.round((msDia(ate) - msDia(de)) / DIA) + 1;
+  const pDe = addDias(de, -nDias), pAte = addDias(de, -1);
+  const prev = noPeriodo(base, pDe, pAte), uPrev = uteisComDados(pDe, pAte), uteisPrev = Math.max(1, uPrev);
+  const mediaAtual = total / uteis, mediaPrev = prev.length / uteisPrev;
+  const notaPrev = !uPrev ? '' : parcial(pDe) ? ` <span class="sub">(anterior parcial: dados desde ${fmtDia(D.primeiroDia)})</span>` : '';
+
+  // 0. indicadores
+  const outros = rows.filter(r => r.c.tipo === 'Outros assuntos');
+  const top = tipos[0];
+  $('#dKpis').innerHTML = `
+    ${kpi('Chamados no período', fmtNum(total, 0), `${fmtDia(de)} a ${fmtDia(ate)}${parcial(de) ? ` · dados desde ${fmtDia(D.primeiroDia)}` : ''}`)}
+    ${kpi('Média por dia útil', fmtNum(mediaAtual), (uPrev ? variacao(mediaAtual, mediaPrev, prev.length) + ` <span class="sub">vs. ${fmtDia(pDe)} a ${fmtDia(pAte)}</span>` + notaPrev : '<span class="sub">sem dados no período anterior para comparar</span>'))}
+    ${kpi('Tipo que mais aparece', top ? esc(top[0]) : '-', top ? `${fmtNum(top[1], 0)} chamados · ${fmtPct(top[1] / total)} do total` : 'sem chamados', true)}
+    ${kpi('Outros assuntos', total ? fmtPct(outros.length / total) : '-', `${fmtNum(outros.length, 0)} chamados sem tipo definido`)}`;
+
+  // 1. Pareto
+  let acum = 0;
+  const max = top ? top[1] : 1;
+  $('#dPareto').innerHTML = !tipos.length ? '<div class="sub">Nenhum chamado no período.</div>' : tipos.map(([t, n], i) => {
+    const antes = acum; acum += n; const pctAc = acum / total, foco = antes / total < 0.8;
+    return `<div class="pr ${D.sel && D.sel.includes(t) ? 'on' : ''}" data-tipo="${esc(t)}" data-tip="<b>${esc(t)}</b><br>${n} chamados · ${fmtPct(n / total)} do total<br>Acumulado: ${fmtPct(pctAc)}<br><span class='sub'>Clique para ver a evolução</span>">
+      <div class="pr-n">${foco ? '<span class="foco" title="Faz parte dos 80% do volume">80%</span>' : ''}${esc(t)}</div>
+      <div class="pr-b"><i style="width:${(n / max * 100).toFixed(1)}%"></i></div>
+      <div class="pr-v">${fmtNum(n, 0)}</div><div class="pr-v sub">${fmtPct(n / total)}</div><div class="pr-v sub">${fmtPct(pctAc)}</div></div>`;
+  }).join('');
+
+  // Outros assuntos: observações para descobrir tipos novos
+  $('#dOutros').innerHTML = !outros.length ? '<div class="sub">Nenhum chamado em "Outros assuntos" no período.</div>' :
+    outros.slice().sort((a, b) => b.dia.localeCompare(a.dia)).slice(0, 40).map(r => `<div class="ob"><div class="sub">${fmtDia(r.dia)} · <span class="mono">${esc(r.c.protocolo)}</span></div><div>${esc(r.c.observacao || '(sem observação)')}</div></div>`).join('');
+
+  // 2. evolução
+  if(!D.sel){ D.sel = tipos.slice(0, 5).map(x => x[0]); }
+  D.sel = D.sel.filter(t => tiposFin().includes(t) || tipos.some(x => x[0] === t));
+  Object.keys(D.cor).forEach(t => { if(!D.sel.includes(t)) delete D.cor[t]; });
+  D.sel.forEach(corDo);
+  const todos = [...new Set(tipos.map(x => x[0]).concat(tiposFin()))];
+  $('#dChips').innerHTML = `<button class="chip-t ${D.total ? 'on' : ''}" data-chip="__total"><i style="background:var(--mute)"></i>Total</button>` +
+    todos.map(t => `<button class="chip-t ${D.sel.includes(t) ? 'on' : ''}" data-chip="${esc(t)}">${D.sel.includes(t) ? `<i style="background:${corDo(t)}"></i>` : '<i class="vazio"></i>'}${esc(t)}</button>`).join('');
+  const baldes = []; for(let s = chaveBalde(de, g); ; ){ baldes.push(s); const prox = g === 'mes' ? addDias(s.slice(0, 7) + '-28', 4).slice(0, 7) : addDias(s, 7); if(prox > chaveBalde(ate, g)) break; s = prox; }
+  const idx = new Map(baldes.map((b, i) => [b, i]));
+  const serie = t => { const v = baldes.map(() => 0); rows.forEach(r => { if(t === null || r.c.tipo === t){ const i = idx.get(chaveBalde(r.dia, g)); if(i !== undefined) v[i]++; } }); return v; };
+  const series = D.sel.map(t => ({ nome: t, cor: corDo(t), v: serie(t) }));
+  if(D.total) series.unshift({ nome: 'Total', cor: '#9B96C0', v: serie(null), tracejado: true });
+  const marcosVis = D.marcos.filter(m => m.ativo && m.data >= de && m.data <= ate);
+  // baldes incompletos (cortados pelo período ou pelo dia de hoje) ganham * para não parecerem queda
+  const fimBalde = b => g === 'mes' ? addDias(addDias(b + '-28', 4).slice(0, 7) + '-01', -1) : addDias(b, 6);
+  const inicioBalde = b => g === 'mes' ? b + '-01' : b;
+  const limite = ate < hoje() ? ate : hoje();
+  const incompleto = b => inicioBalde(b) < de || fimBalde(b) > limite;
+  $('#dNotaParcial').textContent = baldes.some(incompleto) ? `* ${g === 'mes' ? 'Mês incompleto' : 'Semana incompleta'}: o período escolhido ou o dia de hoje corta parte dele, então o número tende a parecer menor.` : '';
+  desenhaLinhas($('#dLinhas'), baldes.map(b => rotuloBalde(b, g) + (incompleto(b) ? '*' : '')), series, marcosVis.map(m => ({ i: idx.get(chaveBalde(m.data, g)), m })), g);
+
+  // marcos: antes x depois
+  renderMarcos(base);
+
+  // 3. comparar períodos
+  renderComparacao(base);
+
+  // 4a. tipo x dia do mês
+  const topTipos = tipos.slice(0, 8).map(x => x[0]);
+  const mat = topTipos.map(t => { const v = Array(31).fill(0); rows.forEach(r => { if(r.c.tipo === t) v[+r.dia.slice(8, 10) - 1]++; }); return v; });
+  const mx = Math.max(1, ...mat.flat());
+  $('#dCalor').innerHTML = !topTipos.length ? '<div class="sub">Nenhum chamado no período.</div>' : `<table class="calor"><thead><tr><th></th>${Array.from({ length: 31 }, (_, i) => `<th>${i + 1}</th>`).join('')}</tr></thead><tbody>${
+    topTipos.map((t, ti) => `<tr><td class="cl-n">${esc(t)}</td>${mat[ti].map((n, di) => `<td><i style="background:${n ? RAMPA[Math.min(RAMPA.length - 1, Math.ceil(n / mx * (RAMPA.length - 1)))] : 'transparent'}" data-tip="<b>${esc(t)}</b><br>Dia ${di + 1}: ${n} chamado(s)"></i></td>`).join('')}</tr>`).join('')
+  }</tbody></table><div class="leg-calor"><span class="sub">menos</span>${RAMPA.map(c => `<i style="background:${c}"></i>`).join('')}<span class="sub">mais</span></div>`;
+
+  // 4b. clientes que se repetem por tipo
+  if(!D.tipoCli || !tipos.some(x => x[0] === D.tipoCli)) D.tipoCli = top ? top[0] : '';
+  $('#dTipoCli').innerHTML = tipos.map(([t, n]) => `<option ${t === D.tipoCli ? 'selected' : ''} value="${esc(t)}">${esc(t)} (${n})</option>`).join('');
+  const doTipo = rows.filter(r => r.c.tipo === D.tipoCli);
+  const cli = new Map(); let semId = 0;
+  doTipo.forEach(r => {
+    const k = dig(r.c.documento) || (r.c.codigo_cliente || '').trim() || (r.c.cliente_nome || '').trim().toLowerCase();
+    if(!k){ semId++; return; }
+    const o = cli.get(k) || { n: 0, nome: r.c.cliente_nome, doc: r.c.documento, cod: r.c.codigo_cliente };
+    o.n++; o.nome = o.nome || r.c.cliente_nome; o.cod = o.cod || r.c.codigo_cliente; cli.set(k, o);
+  });
+  const cliL = [...cli.values()].sort((a, b) => b.n - a.n);
+  const top3 = cliL.slice(0, 3).reduce((s, o) => s + o.n, 0);
+  $('#dCliResumo').innerHTML = doTipo.length ? `Os <b>3 clientes</b> que mais aparecem respondem por <b>${fmtPct(top3 / doTipo.length)}</b> dos chamados deste tipo.${semId ? ` <span class="sub">${semId} chamado(s) sem cliente identificado.</span>` : ''}` : '';
+  $('#dCli').innerHTML = !cliL.length ? '<div class="sub">Sem clientes identificados para este tipo no período.</div>' :
+    `<table class="mini"><thead><tr><th>Cliente</th><th>CPF/CNPJ</th><th>Código</th><th class="num">Chamados</th><th class="num">% do tipo</th></tr></thead><tbody>${
+      cliL.slice(0, 10).map(o => `<tr><td>${esc(o.nome || '-')}</td><td class="nw">${o.doc ? esc(maskDoc(o.doc)) + copyBtn(o.doc) : '-'}</td><td class="nw">${o.cod ? esc(o.cod) + copyBtn(o.cod) : '-'}</td><td class="num">${o.n}</td><td class="num">${fmtPct(o.n / doTipo.length)}</td></tr>`).join('')
+    }</tbody></table>`;
+
+  // 4c. NFs e pedidos que geraram mais de um chamado
+  const rep = new Map();
+  rows.forEach(r => {
+    (r.c.nfs || []).forEach(nf => { const k = 'NF ' + nf; const o = rep.get(k) || { k, ch: [] }; o.ch.push(r.c); rep.set(k, o); });
+    if(r.c.pedido){ const k = 'Pedido ' + r.c.pedido; const o = rep.get(k) || { k, ch: [] }; o.ch.push(r.c); rep.set(k, o); }
+  });
+  const repL = [...rep.values()].filter(o => o.ch.length > 1).sort((a, b) => b.ch.length - a.ch.length);
+  $('#dRep').innerHTML = !repL.length ? '<div class="sub">Nenhuma NF ou pedido com mais de um chamado no período.</div>' :
+    `<table class="mini"><thead><tr><th>NF / Pedido</th><th class="num">Chamados</th><th>Tipos</th><th>Protocolos</th></tr></thead><tbody>${
+      repL.slice(0, 20).map(o => `<tr><td class="nw">${esc(o.k)}${copyBtn(o.k.split(' ')[1])}</td><td class="num">${o.ch.length}</td><td>${esc([...new Set(o.ch.map(c => c.tipo))].join(', '))}</td><td class="mono">${o.ch.map(c => esc(c.protocolo)).join(' ')}</td></tr>`).join('')
+    }</tbody></table>`;
+}
+function kpi(t, v, s, pequeno){ return `<div class="kpi"><div class="k">${t}</div><div class="kv ${pequeno ? 'kv-s' : ''}">${v}</div><div class="ks">${s}</div></div>`; }
+function variacao(atual, antes, nAntes){
+  if(!nAntes) return '<span class="sub">sem dados no período anterior</span>';
+  const p = (atual - antes) / antes;
+  if(Math.abs(p) < 0.005) return '<span class="var igual">= estável</span>';
+  return p < 0 ? `<span class="var bom">▼ ${fmtPct(-p)} menos</span>` : `<span class="var ruim">▲ ${fmtPct(p)} mais</span>`;
+}
+
+// gráfico de linhas em SVG, com marcos de ação
+function desenhaLinhas(el, rotulos, series, marcos, g){
+  const W = Math.max(520, el.clientWidth || 800), Hh = 300, ml = 40, mr = 20, mt = 26, mb = 34;
+  const iw = W - ml - mr, ih = Hh - mt - mb, n = rotulos.length;
+  if(!series.length || !n){ el.innerHTML = '<div class="sub" style="padding:40px;text-align:center">Selecione ao menos um tipo acima.</div>'; return; }
+  const vmax = Math.max(1, ...series.flatMap(s => s.v));
+  const passo = vmax <= 5 ? 1 : vmax <= 10 ? 2 : vmax <= 25 ? 5 : vmax <= 50 ? 10 : Math.ceil(vmax / 5 / 10) * 10;
+  const ymax = Math.ceil(vmax / passo) * passo;
+  const x = i => ml + (n === 1 ? iw / 2 : i * iw / (n - 1)), y = v => mt + ih - v / ymax * ih;
+  let s = `<svg width="${W}" height="${Hh}" role="img" aria-label="Evolução por tipo">`;
+  for(let v = 0; v <= ymax; v += passo) s += `<line x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? '#2E2950' : '#4A4370'}" stroke-width="1"/><text x="${ml - 8}" y="${y(v) + 4}" text-anchor="end" class="ax">${v}</text>`;
+  const cada = Math.ceil(n / Math.floor(iw / 56));
+  rotulos.forEach((r, i) => { if(i % cada === 0 || i === n - 1) s += `<text x="${x(i)}" y="${Hh - 12}" text-anchor="middle" class="ax">${r}</text>`; });
+  marcos.forEach(({ i, m }, k) => {
+    if(i === undefined) return;
+    const xm = x(i);
+    s += `<line x1="${xm}" x2="${xm}" y1="${mt - 6}" y2="${mt + ih}" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <g data-tip="<b>Ação em ${fmtDia(m.data)}</b><br>${esc(m.tipo || 'Todos os tipos')}<br>${esc(m.descricao)}"><circle cx="${xm}" cy="${mt - 12}" r="9" fill="#F59E0B"/><text x="${xm}" y="${mt - 8}" text-anchor="middle" class="mk">${k + 1}</text></g>`;
+  });
+  series.forEach(se => {
+    s += `<polyline fill="none" stroke="${se.cor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${se.tracejado ? 'stroke-dasharray="6 4"' : ''} points="${se.v.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>`;
+    se.v.forEach((v, i) => { s += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${se.cor}" stroke="#1A1730" stroke-width="2"/>`; });
+  });
+  // áreas de hover por período (mostram todos os tipos daquele período)
+  const larg = n === 1 ? iw : iw / (n - 1);
+  rotulos.forEach((r, i) => {
+    const linhas = series.map(se => `<span style='color:${se.cor}'>●</span> ${esc(se.nome)}: <b>${se.v[i]}</b>`).join('<br>');
+    s += `<rect x="${x(i) - larg / 2}" y="${mt}" width="${larg}" height="${ih}" fill="transparent" class="hv" data-tip="<b>${g === 'mes' ? 'Mês' : 'Semana de'} ${r}</b><br>${linhas}"/>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+
+// ---------- marcos de ação ----------
+const JANELA_MAX = 60, JANELA_MIN = 5;
+function antesDepois(base, m){
+  const h = hoje(); if(m.data > h) return { espera: 'começa no futuro' };
+  const n = Math.min(JANELA_MAX, diasUteis(m.data, h));
+  if(n < JANELA_MIN) return { espera: `aguardando dados (${n} de ${JANELA_MIN} dias úteis)` };
+  const [aDe, aAte] = uteisAntes(m.data, n), [dDe, dAte] = uteisDepois(m.data, n);
+  const nA = uteisComDados(aDe, aAte);       // se o sistema é mais novo que a janela, usa só os dias com dados
+  if(nA < JANELA_MIN) return { espera: `poucos dados antes da ação (${nA} dias úteis)` };
+  const doTipo = base.filter(r => !m.tipo || r.c.tipo === m.tipo);
+  const a = noPeriodo(doTipo, aDe, aAte).length / nA, d = noPeriodo(doTipo, dDe, dAte).length / n;
+  return { n, nA, a, d, aDe, dAte };
+}
+function renderMarcos(base){
+  const lista = D.marcos.filter(m => m.ativo).sort((a, b) => b.data.localeCompare(a.data));
+  if(D.marcosErro){ $('#dMarcos').innerHTML = `<div class="warn">Não foi possível carregar os marcos: ${esc(D.marcosErro)}</div>`; return; }
+  $('#dMarcos').innerHTML = !lista.length ? '<div class="sub">Nenhuma ação registrada ainda. Registre acima a primeira solução implantada para acompanhar o efeito.</div>' :
+    `<table class="mini"><thead><tr><th>#</th><th>Data</th><th>Tipo</th><th>Ação</th><th>Registrado por</th><th class="num">Antes<br><span class="sub">por dia útil</span></th><th class="num">Depois<br><span class="sub">por dia útil</span></th><th>Resultado</th><th></th></tr></thead><tbody>${
+      lista.map((m, k) => { const r = antesDepois(base, m); return `<tr>
+        <td>${lista.length - k}</td><td class="nw">${fmtDia(m.data)}</td><td>${esc(m.tipo || 'Todos os tipos')}</td><td>${esc(m.descricao)}</td><td>${esc(m.autor || '-')}</td>
+        ${r.espera ? `<td colspan="3" class="sub">${esc(r.espera)}</td>` : `<td class="num">${fmtNum(r.a, 2)}</td><td class="num">${fmtNum(r.d, 2)}</td><td class="nw" data-tip="Comparando ${r.nA} dias úteis antes e ${r.n} depois da ação">${r.a ? variacao(r.d, r.a, 1) : (r.d ? '<span class="var ruim">▲ antes era zero</span>' : '<span class="var igual">= sem chamados</span>')}</td>`}
+        <td><button class="cp" data-rmmarco="${m.id}" title="Remover ação">✕</button></td></tr>`; }).join('')
+    }</tbody></table>`;
+}
+async function carregarMarcos(){
+  const { data, error } = await sb.from(T('marcos')).select('*').eq('setor', 'FIN').order('data');
+  if(error){ D.marcosErro = error.message; D.marcos = []; return; }
+  D.marcosErro = null; D.marcos = data;
+}
+async function registrarMarco(){
+  const data = $('#mData').value, tipo = $('#mTipo').value || null, desc = $('#mDesc').value.trim();
+  const nome = pegaNome($('#mWho')); if(!nome) return;
+  if(!data){ $('#mData').classList.add('invalid'); return; }
+  if(!desc){ $('#mDesc').classList.add('invalid'); $('#mDesc').focus(); return; }
+  $('#mOk').disabled = true;
+  const r = await sb.from(T('marcos')).insert({ setor: 'FIN', tipo, data, descricao: desc, autor: nome });
+  $('#mOk').disabled = false;
+  if(r.error) return err(r.error);
+  $('#mDesc').value = ''; ['#mData','#mDesc'].forEach(s => $(s).classList.remove('invalid'));
+  toast('Ação registrada', 'ok'); await carregarMarcos(); renderDash();
+}
+async function removerMarco(id){
+  const m = D.marcos.find(x => x.id === id); if(!m) return;
+  const r = await ask({ title:'Remover ação', label:`Remover a ação de ${fmtDia(m.data)}: "${esc(m.descricao)}"? Ela sai do gráfico e da tabela.`, field:'none', nomes: [...new Set(DB.pessoas.filter(p => p.ativo).map(p => p.nome))].sort((a, b) => a.localeCompare(b, 'pt-BR')), okLabel:'Remover', danger:true });
+  if(!r) return;
+  const u = await sb.from(T('marcos')).update({ ativo: false, removido_por: r.nome, removido_em: iso(now()) }).eq('id', id);
+  if(u.error) return err(u.error);
+  toast('Ação removida', 'ok'); await carregarMarcos(); renderDash();
+}
+
+// ---------- comparar dois períodos ----------
+function renderComparacao(base){
+  if(!$('#cADe').value){
+    const h = hoje(), iniMes = h.slice(0, 8) + '01', fimPass = addDias(iniMes, -1);
+    $('#cADe').value = fimPass.slice(0, 8) + '01'; $('#cAAte').value = fimPass; $('#cBDe').value = iniMes; $('#cBAte').value = h;
+  }
+  const [aDe, aAte, bDe, bAte] = ['#cADe','#cAAte','#cBDe','#cBAte'].map(s => $(s).value);
+  const uA = Math.max(1, uteisComDados(aDe, aAte)), uB = Math.max(1, uteisComDados(bDe, bAte));
+  const A = new Map(contaTipos(noPeriodo(base, aDe, aAte))), B = new Map(contaTipos(noPeriodo(base, bDe, bAte)));
+  const tipos = [...new Set([...A.keys(), ...B.keys()])].sort((x, y) => (B.get(y) || 0) - (B.get(x) || 0) || (A.get(y) || 0) - (A.get(x) || 0));
+  const linha = (nome, a, b, tot) => {
+    const ma = a / uA, mb = b / uB;
+    const v = !a && b ? '<span class="var ruim">▲ novo</span>' : !b && a ? '<span class="var bom">▼ zerou</span>' : variacao(mb, ma, a);
+    return `<tr class="${tot ? 'tot' : ''}"><td>${esc(nome)}</td><td class="num">${a}</td><td class="num">${fmtNum(ma, 2)}</td><td class="num">${b}</td><td class="num">${fmtNum(mb, 2)}</td><td class="nw">${v}</td></tr>`;
+  };
+  const tA = [...A.values()].reduce((s, n) => s + n, 0), tB = [...B.values()].reduce((s, n) => s + n, 0);
+  $('#dComp').innerHTML = !tipos.length ? '<div class="sub">Nenhum chamado nos dois períodos.</div>' :
+    `<table class="mini"><thead><tr><th>Tipo</th><th class="num">Período A</th><th class="num">A por dia útil</th><th class="num">Período B</th><th class="num">B por dia útil</th><th>Variação (por dia útil)</th></tr></thead><tbody>${
+      tipos.map(t => linha(t, A.get(t) || 0, B.get(t) || 0)).join('') + linha('Total', tA, tB, true)
+    }</tbody></table><div class="sub" style="margin-top:8px">A: ${uA} dias úteis${parcial(aDe) ? ` (só a partir de ${fmtDia(D.primeiroDia)}, quando começam os dados)` : ''} · B: ${uB} dias úteis${bAte >= hoje() ? ' (até hoje)' : ''}</div>`;
+}
+
+// ---------- eventos do dashboard ----------
+function montaFormMarco(){
+  const pessoas = [...new Set(DB.pessoas.filter(p => p.ativo).map(p => p.nome))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  fillWho($('#mWho'), pessoas, true);
+  const cur = $('#mTipo').value;
+  $('#mTipo').innerHTML = `<option value="">Todos os tipos</option>` + tiposFin().map(t => `<option ${t === cur ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  if(!$('#mData').value) $('#mData').value = hoje();
+}
+$('#dPreset').onchange = () => { aplicaPreset(); renderDash(); };
+['#dDe','#dAte'].forEach(s => $(s).onchange = () => { $('#dPreset').value = 'custom'; renderDash(); });
+$('#dIgnora').onchange = renderDash;
+['#cADe','#cAAte','#cBDe','#cBAte'].forEach(s => $(s).onchange = renderDash);
+$('#dGrupo').onclick = e => { const b = e.target.closest('[data-g]'); if(!b) return; $('#dGrupo').dataset.g = b.dataset.g; ls.set('cco_dash_g', b.dataset.g); document.querySelectorAll('#dGrupo button').forEach(x => x.classList.toggle('on', x === b)); renderDash(); };
+$('#dChips').onclick = e => {
+  const b = e.target.closest('[data-chip]'); if(!b) return;
+  const t = b.dataset.chip;
+  if(t === '__total') D.total = !D.total;
+  else if(D.sel.includes(t)) D.sel = D.sel.filter(x => x !== t);
+  else { if(D.sel.length >= 8){ toast('Até 8 tipos ao mesmo tempo', 'bad'); return; } D.sel.push(t); }
+  renderDash();
+};
+$('#dPareto').onclick = e => {
+  const r = e.target.closest('[data-tipo]'); if(!r) return;
+  const t = r.dataset.tipo;
+  if(!D.sel.includes(t)){ if(D.sel.length >= 8) D.sel.shift(); D.sel.push(t); }
+  renderDash(); $('#dEvolucao').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+$('#dTipoCli').onchange = () => { D.tipoCli = $('#dTipoCli').value; renderDash(); };
+$('#mOk').onclick = registrarMarco;
+$('#dMarcos').onclick = e => { const b = e.target.closest('[data-rmmarco]'); if(b) removerMarco(+b.dataset.rmmarco); };
+window.addEventListener('resize', () => { if(S.tab === 'DASH'){ clearTimeout(D.rz); D.rz = setTimeout(renderDash, 200); } });
+
 // ---------- atualização automática (tempo real) ----------
 let rtT, rtIds = new Set(), rtMsgs = [];
 function onRt(tabela, p){
+  if(tabela === 'marcos'){ carregarMarcos().then(() => { if(S.tab === 'DASH') renderDash(); }); return; }
   const row = p.new && Object.keys(p.new).length ? p.new : (p.old || {});
   const id = tabela === 'chamados' ? row.id : row.chamado_id;
   if(id) rtIds.add(id);
@@ -1059,7 +1540,7 @@ function avisos(antes, depois, msgs){
 function iniciaTempoReal(){
   try {
     const ch = sb.channel('cco-rt-' + (CONFIG.PREFIX || 'prod'));
-    ['chamados','historico','anexos'].forEach(t => ch.on('postgres_changes', { event: '*', schema: 'public', table: T(t) }, p => onRt(t, p)));
+    ['chamados','historico','anexos','marcos'].forEach(t => ch.on('postgres_changes', { event: '*', schema: 'public', table: T(t) }, p => onRt(t, p)));
     ch.subscribe(st => { S.rt = st === 'SUBSCRIBED'; });
   } catch(e){ console.error(e); S.rt = false; }
 }
@@ -1078,10 +1559,12 @@ document.addEventListener('keydown', e => {
 // ---------- início ----------
 (async function init(){
   $('#env').textContent = CONFIG.AMBIENTE; $('#env').style.display = CONFIG.AMBIENTE ? '' : 'none';
-  if(!['MEUS', ...SET_KEYS].includes(S.tab)) S.tab = 'MEUS';
+  if(!['MEUS', ...SET_KEYS, 'DASH'].includes(S.tab)) S.tab = 'MEUS';
+  const g = ls.get('cco_dash_g'); if(g === 'mes'){ $('#dGrupo').dataset.g = 'mes'; document.querySelectorAll('#dGrupo button').forEach(b => b.classList.toggle('on', b.dataset.g === 'mes')); }
   $('#rows').innerHTML = `<tr><td colspan="10" class="empty">Carregando…</td></tr>`;
   try { await carregarBase(); await carregarChamados(); }
   catch(e){ err(e); $('#rows').innerHTML = `<tr><td colspan="10" class="empty">Não foi possível carregar os chamados</td></tr>`; return; }
+  if(S.tab === 'DASH') await carregarMarcos();
   renderFiltros(); render(); iniciaTempoReal();
 })();
 </script>
