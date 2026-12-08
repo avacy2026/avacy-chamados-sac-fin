@@ -225,13 +225,13 @@ table.calor .cl-n{padding-right:10px;white-space:nowrap;font-size:12px;color:var
 <main>
  <div id="listaView">
   <div class="sub-tabs" id="subTabs" style="display:none">
-    <button data-sub="recebidos">Recebidos <span class="cnt" id="cntRec"></span></button>
-    <button data-sub="abertos">Abertos pelo SAC <span class="cnt" id="cntAb"></span></button>
+    <button id="subA" data-sub="recebidos"><span id="subALbl">Recebidos</span> <span class="cnt" id="cntRec"></span></button>
+    <button id="subB" data-sub="abertos"><span id="subBLbl">Abertos pelo setor</span> <span class="cnt" id="cntAb"></span></button>
   </div>
 
   <div class="bar">
     <div class="f" style="flex:1;min-width:220px"><label>Busca</label><input id="fBusca" placeholder="Protocolo, cliente, CPF/CNPJ, código, NF, pedido, telefone"></div>
-    <div class="f"><label>Solicitante</label><select id="fSol"></select></div>
+    <div class="f"><label id="fSolLbl">Solicitante</label><select id="fSol"></select></div>
     <div class="f" id="fSetorWrap"><label>Setor</label><select id="fSetor"></select></div>
     <div class="f"><label>Status</label><select id="fStatus"></select></div>
     <div class="f"><label>Tipo</label><select id="fTipo"></select></div>
@@ -350,7 +350,7 @@ table.calor .cl-n{padding-right:10px;white-space:nowrap;font-size:12px;color:var
     <h3>Novo chamado</h3>
     <div class="grid2">
       <div class="f"><label>Seu nome (quem está abrindo) *</label><select id="nWho"></select></div>
-      <div class="f"><label>Setor de destino *</label><select id="nSetor"></select></div>
+      <div class="f"><label>Para (setor ou pessoa) *</label><select id="nSetor"></select></div>
       <div class="f"><label>Tipo de demanda *</label><select id="nTipo"></select></div>
       <div class="f" id="nPedWrap" style="display:none"><label>Nº do pedido</label><input id="nPed"></div>
       <div class="f full" id="nUrgWrap" style="display:none"><label class="urgchk"><input type="checkbox" id="nUrg"><span>Marcar como <b>URGENTE</b></span></label><div class="hint" id="nUrgHint"></div></div>
@@ -372,8 +372,8 @@ table.calor .cl-n{padding-right:10px;white-space:nowrap;font-size:12px;color:var
     <h3 id="trTitle">Transferir chamado</h3>
     <div class="sub" id="trSub" style="margin-bottom:14px"></div>
     <div class="f" style="margin-bottom:12px"><label>Seu nome *</label><select id="trWho"></select></div>
-    <div class="f" style="margin-bottom:12px"><label>Setor de destino *</label><select id="trSetor"></select></div>
-    <div class="f" style="margin-bottom:12px"><label>Tipo de demanda *</label><select id="trTipo"></select></div>
+    <div class="f" style="margin-bottom:12px"><label id="trSetorLbl">Setor de destino *</label><select id="trSetor"></select></div>
+    <div class="f" id="trTipoWrap" style="margin-bottom:12px"><label>Tipo de demanda *</label><select id="trTipo"></select></div>
     <div class="f" id="trPedWrap" style="margin-bottom:12px;display:none"><label>Nº do pedido</label><input id="trPed"></div>
     <div class="f" id="trUrgWrap" style="display:none"><label class="urgchk"><input type="checkbox" id="trUrg"><span>Marcar como <b>URGENTE</b></span></label><div class="hint" id="trUrgHint"></div></div>
     <div class="foot"><button class="btn" id="trCancel">Voltar</button><button class="btn pri" id="trOk">Transferir</button></div>
@@ -540,11 +540,27 @@ const nomeLabel = (nome, setor) => setor ? `${nome} / ${SETORES[setor]}` : nome;
 // =====================================================================
 // INTERFACE
 // =====================================================================
-const S = { tab: 'MEUS', sub: 'recebidos', shown: PAGE, open: null, hist: [], anexos: [], histId: null, rt: false };
-try { const t = ls.get('cco_tab'); if(t) S.tab = t; S.sub = ls.get('cco_sub') || 'recebidos'; } catch(e){}
+const S = { tab: 'MEUS', sub: 'recebidos', subMeus: 'abertos', shown: PAGE, open: null, hist: [], anexos: [], histId: null, rt: false };
+try { const t = ls.get('cco_tab'); if(t) S.tab = t; S.sub = ls.get('cco_sub') || 'recebidos'; S.subMeus = ls.get('cco_sub_meus') || 'abertos'; } catch(e){}
 
 const ctxSetor = () => S.tab === 'MEUS' ? null : S.tab;                   // setor da aba
-const ctxPapel = () => (S.tab === 'MEUS' || (S.tab === 'SAC' && S.sub === 'abertos')) ? 'sol' : 'set';
+const ehPara = () => S.tab === 'MEUS' && S.subMeus === 'para';
+const ehAbertos = () => SET_KEYS.includes(S.tab) && S.sub === 'abertos';
+const meuNome = () => ls.get('cco_meu_nome') || '';
+// Recebidos de um setor: o que chegou para ele + o que ele abriu e voltou (respondido ou com pergunta)
+const voltouPara = (c, s) => c.solicitante_setor === s && ['Devolvido','Aguardando'].includes(c.status);
+const recebidoPor = (c, s) => (c.setor === s && !c.destinatario) || voltouPara(c, s);
+// Papel de quem está olhando o chamado nesta aba: 'set' (atende), 'sol' (abriu), 'pes' (pessoa que recebeu) ou null (só olha)
+function papelEm(c){
+  if(!c || S.tab === 'DASH') return null;
+  if(S.tab === 'MEUS') return ehPara() ? (c.destinatario ? 'pes' : null) : 'sol';
+  if(S.sub === 'abertos') return c.solicitante_setor === S.tab ? 'sol' : null;
+  if(c.solicitante_setor === S.tab && (voltouPara(c, S.tab) || c.destinatario)) return 'sol';
+  if(c.setor === S.tab && !c.destinatario) return 'set';
+  return null;
+}
+const papelChat = c => papelEm(c) === 'sol' ? 'sol' : 'set';
+const donoTxt = c => c.solicitante_setor ? SETORES[c.solicitante_setor] : null;
 
 let toastT;
 function toast(msg, kind = '', ms = 3500){
@@ -582,12 +598,14 @@ const docValido = d => !d || (d.length === 11 ? validCPF(d) : d.length === 14 ? 
 // ---------- status e SLA na tela ----------
 const STATUS_CLS = {'Aberto':'aberto','Em andamento':'andamento','Aguardando':'aguardando','Devolvido':'devolvido','Finalizado':'finalizado','Cancelado':'cancelado'};
 function statusTxt(c){
-  if(c.status === 'Aguardando') return c.solicitante_setor === 'SAC' ? 'Aguardando SAC' : 'Aguardando solicitante';
-  if(c.status === 'Devolvido') return c.motivo_encerramento === 'nao_pertence' ? 'Devolvido ao SAC · não pertence' : 'Devolvido ao SAC';
-  if(c.status === 'Finalizado' && c.motivo_encerramento === 'nao_pertence') return 'Finalizado · não pertence';
+  const dono = donoTxt(c), np = c.destinatario ? 'não é comigo' : 'não pertence';
+  if(c.destinatario && c.status === 'Aberto') return `Com ${c.destinatario}`;
+  if(c.status === 'Aguardando') return dono ? `Aguardando ${dono}` : 'Aguardando solicitante';
+  if(c.status === 'Devolvido') return `Devolvido ao ${dono || 'solicitante'}` + (c.motivo_encerramento === 'nao_pertence' ? ' · ' + np : '');
+  if(c.status === 'Finalizado' && c.motivo_encerramento === 'nao_pertence') return 'Finalizado · ' + np;
   return c.status;
 }
-const STATUS_FILTRO = { Aguardando: 'Aguardando solicitante/SAC', Devolvido: 'Devolvido ao SAC' };
+const STATUS_FILTRO = { Aberto: 'Aberto / com a pessoa', Aguardando: 'Aguardando quem abriu', Devolvido: 'Devolvido a quem abriu' };
 const badge = c => `<span class="st st-${STATUS_CLS[c.status]}">${esc(statusTxt(c))}</span>`;
 
 function slaInfo(c){
@@ -597,8 +615,9 @@ function slaInfo(c){
   const r = { cons, resta: total - cons, total, vence: null };
   if(c.status === 'Cancelado') return { ...r, cat:'cancelado', cls:'sla-x', txt:'Cancelado', ord: 9 };
   if((c.status === 'Devolvido' || c.status === 'Finalizado') && c.motivo_encerramento === 'nao_pertence')
-    return { ...r, cat:'nao_pertence', cls:'sla-end', txt:'Não pertence ao setor', ord: 8 };
+    return { ...r, cat:'nao_pertence', cls:'sla-end', txt: c.destinatario ? 'Não é comigo' : 'Não pertence ao setor', ord: 8 };
   if(c.urgente && c.sla_vence_em) return slaUrgente(c, r);
+  if(c.destinatario) return { ...r, cat:'sem', cls:'sla-x', txt:'Sem prazo', ord: c.status === 'Devolvido' ? 4 : 6 };
   const resta = r.resta, pct = cons / total;
   if(c.status === 'Devolvido' || c.status === 'Finalizado')
     return resta >= 0 ? { ...r, cat:'fim_ok', cls:'sla-end', txt:`✔ no prazo (${fmtDur(cons)})`, ord: 8 }
@@ -629,25 +648,34 @@ function slaUrgente(c, r){
   if(pct >= 0.8) return { ...base, resta, cat:'vencendo', cls:'sla-warn', txt: quanto, dot: true, ord: 2 };
   return { ...base, resta, cat:'noprazo', cls:'sla-ok', txt: quanto, dot: true, ord: 3 };
 }
-const SLA_NOME = { noprazo:'No prazo', vencendo:'Vencendo', atrasado:'Atrasado', pausado:'Pausado', fim_ok:'Encerrado no prazo', fim_fora:'Encerrado fora do prazo', nao_pertence:'Não pertence ao setor', cancelado:'Cancelado' };
-const slaBadge = i => i.cat === 'cancelado' ? '<span class="sla-x">-</span>' : `<span class="sla ${i.cls}">${i.dot ? '<i></i>' : ''}${esc(i.txt)}</span>`;
+const SLA_NOME = { sem:'Sem prazo (chamado para pessoa)', noprazo:'No prazo', vencendo:'Vencendo', atrasado:'Atrasado', pausado:'Pausado', fim_ok:'Encerrado no prazo', fim_fora:'Encerrado fora do prazo', nao_pertence:'Não pertence ao setor', cancelado:'Cancelado' };
+const slaBadge = i => i.cat === 'cancelado' ? '<span class="sla-x">-</span>' : i.cat === 'sem' ? '<span class="sla-x">Sem prazo</span>' : `<span class="sla ${i.cls}">${i.dot ? '<i></i>' : ''}${esc(i.txt)}</span>`;
 
 // ---------- abas ----------
 function precisaAtencao(c, aba, sub){
-  if(aba === 'SAC' && sub === 'abertos') return c.solicitante_setor === 'SAC' && (c.status === 'Devolvido' || c.status === 'Aguardando');
-  return c.setor === aba && ['Aberto','Em andamento'].includes(c.status);
+  if(aba === 'MEUS') return sub === 'para' && !!meuNome() && c.destinatario === meuNome() && c.status === 'Aberto';
+  if(sub === 'abertos') return false;
+  return (c.setor === aba && !c.destinatario && ['Aberto','Em andamento'].includes(c.status)) || (c.solicitante_setor === aba && ['Devolvido','Aguardando'].includes(c.status));
 }
 function renderTabs(){
   const n = (aba, sub) => DB.chamados.filter(c => precisaAtencao(c, aba, sub)).length || '';
-  const abas = [['MEUS','Meus chamados', '']].concat(SET_KEYS.map(k => [k, SETORES[k], k === 'SAC' ? (Number(n('SAC','recebidos') || 0) + Number(n('SAC','abertos') || 0)) || '' : n(k)]));
+  const abas = [['MEUS','Meus chamados', n('MEUS','para')]].concat(SET_KEYS.map(k => [k, SETORES[k], n(k, 'recebidos')]));
   abas.push(['DASH', 'Dashboard', '']);
   $('#tabs').innerHTML = abas.map(([k, l, c]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${esc(l)}<span class="cnt">${c}</span></button>`).join('');
-  $('#subTabs').style.display = S.tab === 'SAC' ? 'flex' : 'none';
-  $('#cntRec').textContent = n('SAC','recebidos'); $('#cntAb').textContent = n('SAC','abertos');
-  document.querySelectorAll('#subTabs button').forEach(b => b.classList.toggle('on', b.dataset.sub === S.sub));
+  const meus = S.tab === 'MEUS';
+  $('#subTabs').style.display = S.tab === 'DASH' ? 'none' : 'flex';
+  $('#subA').dataset.sub = meus ? 'abertos' : 'recebidos'; $('#subALbl').textContent = meus ? 'Abertos por mim' : 'Recebidos';
+  $('#subB').dataset.sub = meus ? 'para' : 'abertos'; $('#subBLbl').textContent = meus ? 'Para mim' : `Abertos pelo ${SETORES[S.tab] || 'setor'}`;
+  $('#cntRec').textContent = meus ? '' : n(S.tab, 'recebidos'); $('#cntAb').textContent = meus ? n('MEUS', 'para') : '';
+  const atual = meus ? S.subMeus : S.sub;
+  document.querySelectorAll('#subTabs button').forEach(b => b.classList.toggle('on', b.dataset.sub === atual));
 }
 $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if(b) setTab(b.dataset.tab); };
-$('#subTabs').onclick = e => { const b = e.target.closest('[data-sub]'); if(!b) return; S.sub = b.dataset.sub; ls.set('cco_sub', S.sub); renderFiltros(); S.shown = PAGE; render(); };
+$('#subTabs').onclick = e => {
+  const b = e.target.closest('[data-sub]'); if(!b) return;
+  if(S.tab === 'MEUS'){ S.subMeus = b.dataset.sub; ls.set('cco_sub_meus', S.subMeus); } else { S.sub = b.dataset.sub; ls.set('cco_sub', S.sub); }
+  closeDrawer(); renderFiltros(); S.shown = PAGE; render();
+};
 function setTab(t){
   S.tab = t; ls.set('cco_tab', t); closeDrawer(); renderFiltros(); S.shown = PAGE; render();
   if(t === 'DASH') carregarMarcos().then(() => { montaFormMarco(); renderDash(); });
@@ -659,13 +687,14 @@ function renderFiltros(){
   const solAtual = S.tab === 'MEUS' ? (ls.get('cco_meu_nome') || '') : '';
   const pessoas = [...DB.pessoas].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
   $('#fSol').innerHTML = `<option value="">Todos</option>` + pessoas.map(p => `<option value="${esc(p.nome)}" ${p.nome === solAtual ? 'selected' : ''}>${esc(nomeLabel(p.nome, p.setor))}</option>`).join('');
-  const comSetor = S.tab === 'MEUS' || (S.tab === 'SAC' && S.sub === 'abertos');
+  const comSetor = S.tab === 'MEUS' || ehAbertos();
+  $('#fSolLbl').textContent = ehPara() ? 'Para' : 'Solicitante';
   $('#fSetorWrap').style.display = comSetor ? '' : 'none';
   $('#fSetor').innerHTML = `<option value="">Todos</option>` + SET_KEYS.map(k => `<option value="${k}">${esc(SETORES[k])}</option>`).join('');
   $('#fStatus').innerHTML = `<option value="ativos">Ativos</option><option value="">Todos</option>` + STATUS.map(s => `<option value="${s}">${esc(STATUS_FILTRO[s] || s)}</option>`).join('');
   const tipos = [...new Set(DB.tipos.filter(t => !setor || comSetor || t.setor === setor).map(t => t.tipo))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   $('#fTipo').innerHTML = `<option value="">Todos</option>` + tipos.map(t => `<option>${esc(t)}</option>`).join('');
-  $('#btnNovo').style.display = (S.tab === 'MEUS' || (S.tab === 'SAC' && S.sub === 'abertos')) ? '' : 'none';
+  $('#btnNovo').style.display = (S.tab === 'MEUS' || ehAbertos()) ? '' : 'none';
 }
 ['#fSol','#fSetor','#fStatus','#fTipo','#fDe','#fAte','#fSla','#fUrg','#fOrdem'].forEach(s => $(s).onchange = () => {
   if(s === '#fSol' && S.tab === 'MEUS') ls.set('cco_meu_nome', $('#fSol').value);
@@ -681,15 +710,15 @@ $('#btnLimpar').onclick = () => {
 
 // ---------- lista ----------
 function baseLista(){
-  if(S.tab === 'MEUS') return DB.chamados;
-  if(S.tab === 'SAC' && S.sub === 'abertos') return DB.chamados.filter(c => c.solicitante_setor === 'SAC');
-  return DB.chamados.filter(c => c.setor === S.tab);
+  if(S.tab === 'MEUS') return ehPara() ? DB.chamados.filter(c => c.destinatario) : DB.chamados;
+  if(ehAbertos()) return DB.chamados.filter(c => c.solicitante_setor === S.tab);
+  return DB.chamados.filter(c => recebidoPor(c, S.tab));
 }
 function filtrar(){
   let rows = baseLista();
   const st = $('#fStatus').value, sol = $('#fSol').value, set = $('#fSetor').value, tp = $('#fTipo').value;
   if(st === 'ativos') rows = rows.filter(c => !FINAIS.includes(c.status)); else if(st) rows = rows.filter(c => c.status === st);
-  if(sol) rows = rows.filter(c => c.solicitante === sol);
+  if(sol) rows = rows.filter(c => ehPara() ? c.destinatario === sol : c.solicitante === sol);
   if(set && $('#fSetorWrap').style.display !== 'none') rows = rows.filter(c => c.setor === set);
   if(tp) rows = rows.filter(c => c.tipo === tp);
   const de = $('#fDe').value, ate = $('#fAte').value;
@@ -720,7 +749,7 @@ function render(){
     <tr data-id="${r.id}" class="${r.urgente && !FINAIS.includes(r.status) ? 'urg' : ''}">
       <td class="nw"><span class="mono"><b>${esc(r.protocolo)}</b></span>${copyBtn(r.protocolo)}<div class="sub">${fmtDT(r.created_at)}</div>${r.urgente ? '<div><span class="urgtag">URGENTE</span></div>' : ''}</td>
       <td class="nw">${esc(r.solicitante)}${r.solicitante_setor ? `<div class="sub">${esc(SETORES[r.solicitante_setor])}</div>` : ''}</td>
-      <td><span class="setor">${esc(SETORES[r.setor])}</span>${r.transferido_de ? `<div class="sub">↪ de ${esc(SETORES[r.transferido_de])}</div>` : ''}</td>
+      <td>${r.destinatario ? `<span class="setor">Para ${esc(r.destinatario)}</span><div class="sub">de ${esc(SETORES[r.setor])}</div>` : `<span class="setor">${esc(SETORES[r.setor])}</span>${r.transferido_de ? `<div class="sub">↪ de ${esc(SETORES[r.transferido_de])}</div>` : ''}`}</td>
       <td>${esc(r.cliente_nome) || '<span class="sub">-</span>'}</td>
       <td class="nw">${r.documento ? esc(maskDoc(r.documento)) + copyBtn(r.documento) : '<span class="sub">-</span>'}</td>
       <td class="nw">${r.codigo_cliente ? esc(r.codigo_cliente) + copyBtn(r.codigo_cliente) : '<span class="sub">-</span>'}</td>
@@ -743,12 +772,15 @@ async function openDetail(id, doClique = false){
   fillWho($('#msgWho'), nomesChat(S.open));
   renderDetail(); showDrawer();
   await carregarDetalhe(id); renderDetail(); const db = $('#dBody'); db.scrollTop = db.scrollHeight;
-  if(doClique && ctxPapel() === 'set' && S.open.status === 'Aberto' && S.open.setor === ctxSetor()) ACOES.assumir();
+  if(doClique && papelEm(S.open) === 'set' && S.open.status === 'Aberto') ACOES.assumir();
 }
 // Quem pode agir do lado do solicitante: o próprio solicitante (ou qualquer pessoa do SAC, se foi o SAC que abriu)
-const nomesSolicitante = c => c.solicitante_setor === 'SAC' ? nomesSetor('SAC') : [c.solicitante];
-function nomesChat(c){ return ctxPapel() === 'set' ? nomesSetor(c.setor) : nomesSolicitante(c); }
-const souSetor = c => ctxPapel() === 'set' && c.setor === ctxSetor();
+// Do lado de quem abriu: o próprio solicitante, ou o time do setor dele
+const nomesSolicitante = c => c.solicitante_setor ? nomesSetor(c.solicitante_setor) : [c.solicitante];
+function nomesChat(c){ const p = papelEm(c); return p === 'set' ? nomesSetor(c.setor) : p === 'pes' ? [c.destinatario] : p === 'sol' ? nomesSolicitante(c) : []; }
+const souSetor = c => papelEm(c) === 'set';
+// pessoas para quem um setor pode abrir chamado: todos, menos a própria pessoa e o próprio setor
+const pessoasDestino = (quem, exceto) => [...new Set(DB.pessoas.filter(p => p.ativo && p.nome !== quem.nome && p.setor !== quem.setor && p.nome !== exceto).map(p => p.nome))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 const podeReabrir = c => c.status === 'Finalizado' && c.motivo_encerramento === 'resolvida' && c.finalizado_em
   && bizMs(Date.parse(c.finalizado_em), now()) <= 5 * 24 * H;
 
@@ -756,15 +788,21 @@ function acoes(c){
   const a = [];
   if(souSetor(c)){
     if(c.status === 'Aberto') a.push(['Assumir chamado','pri','assumir']);
-    if(c.status === 'Em andamento'){ a.push(['Demanda resolvida','pri','resolver']); a.push(['Não pertence ao setor','','naoPertence']); a.push([c.solicitante_setor === 'SAC' ? 'Aguardando SAC' : 'Aguardando solicitante','','aguardar']); }
+    if(c.status === 'Em andamento'){ a.push(['Demanda resolvida','pri','resolver']); a.push(['Não pertence ao setor','','naoPertence']); a.push([donoTxt(c) ? `Aguardando ${donoTxt(c)}` : 'Aguardando solicitante','','aguardar']); }
     if(c.status === 'Aguardando') a.push(['Retomar atendimento','pri','retomar']);
     if(c.setor === 'SAC' && ['Aberto','Em andamento','Aguardando'].includes(c.status)) a.push(['Transferir para outro setor','teal','transferir']);
     if(['Aberto','Em andamento','Aguardando'].includes(c.status)) a.push(['Cancelar chamado','danger','cancelar']);
-  } else if(ctxPapel() === 'sol'){
+  } else if(papelEm(c) === 'pes'){
+    if(c.status === 'Aberto'){ a.push(['Demanda resolvida','pri','pesResolver']); a.push(['Não é comigo','','pesNao']); }
+  } else if(papelEm(c) === 'sol'){
     if(c.status === 'Aguardando') a.push(['Devolver ao setor','pri','responder']);
     if(c.status === 'Devolvido'){
       a.push(['Finalizar chamado','pri','finalizar']);
-      if(c.motivo_encerramento === 'nao_pertence') a.push(['Redirecionar para outro setor','teal','redirecionar']);
+      if(c.destinatario){
+        a.push([`Devolver para ${c.destinatario}`,'','reenviarPessoa']);
+        if(c.motivo_encerramento === 'nao_pertence') a.push(['Enviar para outra pessoa','teal','outraPessoa']);
+      }
+      else if(c.motivo_encerramento === 'nao_pertence') a.push(['Redirecionar para outro setor','teal','redirecionar']);
       else a.push(['Devolver ao setor','','reenviar']);
     }
     if(podeReabrir(c)) a.push(['Reabrir chamado','pri','reabrir']);
@@ -784,13 +822,13 @@ function renderDetail(){
   let encerr = '';
   if(c.status === 'Cancelado') encerr = linha('Cancelado', `${fmtDT(c.cancelado_em)} por ${esc(c.cancelado_por)}<div class="sub">Motivo: ${esc(c.motivo_cancelamento)}</div>`, 'full');
   else if(c.motivo_encerramento && ['Devolvido','Finalizado'].includes(c.status))
-    encerr = linha('Encerramento do setor', `${c.motivo_encerramento === 'nao_pertence' ? 'Não pertence ao setor' : 'Demanda resolvida'} · ${esc(c.devolvido_por || c.finalizado_por || '')}${c.status === 'Finalizado' ? `<div class="sub">Finalizado ${fmtDT(c.finalizado_em)} por ${esc(c.finalizado_por)}</div>` : ''}`, 'full');
+    encerr = linha(c.destinatario ? 'Resposta da pessoa' : 'Encerramento do setor', `${c.motivo_encerramento === 'nao_pertence' ? (c.destinatario ? 'Não é comigo' : 'Não pertence ao setor') : 'Demanda resolvida'} · ${esc(c.devolvido_por || c.finalizado_por || '')}${c.status === 'Finalizado' ? `<div class="sub">Finalizado ${fmtDT(c.finalizado_em)} por ${esc(c.finalizado_por)}</div>` : ''}`, 'full');
   const hist = S.histId === c.id ? S.hist : [];
   const anexos = S.histId === c.id ? S.anexos : [];
-  const papelTxt = h => h.papel === 'set' ? (h.autor_setor ? SETORES[h.autor_setor] : 'Setor') : 'Solicitante' + (h.autor_setor ? ' · ' + SETORES[h.autor_setor] : '');
+  const papelTxt = h => h.papel === 'set' ? (h.autor_setor ? SETORES[h.autor_setor] : (c.destinatario ? 'Destinatário' : 'Setor')) : 'Solicitante' + (h.autor_setor ? ' · ' + SETORES[h.autor_setor] : '');
   $('#dBody').innerHTML = `
     <div class="info">
-      ${linha('Setor', `<span class="setor">${esc(SETORES[c.setor])}</span>${c.transferido_de ? `<div class="sub">Transferido de ${esc(SETORES[c.transferido_de])} por ${esc(c.transferido_por)} · ${fmtDT(c.transferido_em)}</div>` : ''}`)}
+      ${c.destinatario ? linha('Para', `<b>${esc(c.destinatario)}</b><div class="sub">Aberto pelo ${esc(SETORES[c.setor])}</div>`) : linha('Setor', `<span class="setor">${esc(SETORES[c.setor])}</span>${c.transferido_de ? `<div class="sub">Transferido de ${esc(SETORES[c.transferido_de])} por ${esc(c.transferido_por)} · ${fmtDT(c.transferido_em)}</div>` : ''}`)}
       ${linha('Tipo', esc(c.tipo))}
       ${linha('Solicitante', `${esc(nomeLabel(c.solicitante, c.solicitante_setor))}<div class="sub">${fmtDT(c.created_at)}</div>`)}
       ${linha('Assumido por', c.em_andamento_por ? `${esc(c.em_andamento_por)}<div class="sub">${fmtDT(c.em_andamento_em)}</div>` : '')}
@@ -800,7 +838,7 @@ function renderDetail(){
       ${linha('Código do cliente', c.codigo_cliente ? esc(c.codigo_cliente) + copyBtn(c.codigo_cliente) : '')}
       ${linha('Notas fiscais', nfs)}
       ${linha('Nº do pedido', c.pedido ? esc(c.pedido) + copyBtn(c.pedido) : '')}
-      <div><div class="k">SLA (${c.urgente ? 'urgente' : c.sla_horas + 'h'})</div><div class="v">${slaBadge(s)}${s.vence && !['Devolvido','Finalizado','Cancelado'].includes(c.status) ? `<div class="sub">vence ${fmtDT(s.vence)}</div>` : ''}</div></div>
+      <div><div class="k">${c.destinatario && !c.urgente ? 'Prazo' : `SLA (${c.urgente ? 'urgente' : c.sla_horas + 'h'})`}</div><div class="v">${slaBadge(s)}${s.vence && !['Devolvido','Finalizado','Cancelado'].includes(c.status) ? `<div class="sub">vence ${fmtDT(s.vence)}</div>` : ''}</div></div>
       ${linha('Reaberturas', c.reaberturas ? String(c.reaberturas) : '0')}
       ${c.observacao ? `<div class="full"><div class="k">Observação</div><div class="obs">${esc(c.observacao)}</div></div>` : ''}
       ${encerr}
@@ -818,7 +856,7 @@ function renderDetail(){
       ? `<div class="ev"><span>${esc(h.texto)}</span><small>${esc(h.autor)} · ${fmtDT(h.created_at)}</small></div>`
       : `<div class="msg ${h.papel}"><div class="mh"><b>${esc(h.autor)}</b> <span class="tm">${esc(papelTxt(h))}</span><small>${fmtDT(h.created_at)}</small></div><div class="mb">${esc(h.texto)}</div></div>`).join('') || '<div class="sub">Sem registros</div>'}`;
   // o chat fica disponível para quem tem relação com o chamado nesta aba
-  const temVoz = !final && (souSetor(c) || ctxPapel() === 'sol');
+  const temVoz = !final && !!papelEm(c);
   $('#composer').style.display = temVoz ? '' : 'none';
 }
 function showDrawer(){ $('#drawer').classList.add('show'); $('#ov').classList.add('show'); const db = $('#dBody'); db.scrollTop = db.scrollHeight; }
@@ -877,7 +915,7 @@ async function mudar(patch, esperado, texto, nome, papel, msg){
   if(r.error) err(r.error);
   await recarregar(c.id); return true;
 }
-const voltaAoSac = c => c.solicitante_setor === 'SAC';
+const voltaAoSac = c => !!c.solicitante_setor;      // aberto por um setor: a resposta volta para ele
 const ACOES = {
   async assumir(){
     const c = S.open;
@@ -886,20 +924,22 @@ const ACOES = {
   },
   async resolver(){
     const c = S.open, sac = voltaAoSac(c);
-    const r = await ask({ title:'Demanda resolvida', label: sac ? 'O chamado volta para o SAC finalizar com o cliente. As informações ficam no chat.' : `O chamado será <b>finalizado</b> e ${esc(c.solicitante)} verá a resposta em Meus chamados.`, field:'none', nomes: nomesSetor(c.setor), okLabel: sac ? 'Devolver ao SAC' : 'Finalizar' });
+    const dono = donoTxt(c);
+    const r = await ask({ title:'Demanda resolvida', label: sac ? `O chamado volta para o ${esc(dono)} dar continuidade. As informações ficam no chat.` : `O chamado será <b>finalizado</b> e ${esc(c.solicitante)} verá a resposta em Meus chamados.`, field:'none', nomes: nomesSetor(c.setor), okLabel: sac ? `Devolver ao ${dono}` : 'Finalizar' });
     if(!r) return;
-    if(sac) mudar({ status:'Devolvido', motivo_encerramento:'resolvida', devolvido_por: r.nome, devolvido_em: iso(now()) }, 'Em andamento', 'Demanda resolvida · devolvido ao SAC', r.nome, 'set');
+    if(sac) mudar({ status:'Devolvido', motivo_encerramento:'resolvida', devolvido_por: r.nome, devolvido_em: iso(now()) }, 'Em andamento', `Demanda resolvida · devolvido ao ${dono}`, r.nome, 'set');
     else mudar({ status:'Finalizado', motivo_encerramento:'resolvida', finalizado_por: r.nome, finalizado_em: iso(now()) }, 'Em andamento', 'Demanda resolvida · chamado finalizado', r.nome, 'set');
   },
   async naoPertence(){
     const c = S.open, sac = voltaAoSac(c);
-    const r = await ask({ title:'Não pertence ao setor', label: sac ? 'O chamado volta para o SAC redirecionar ao setor correto.' : `O chamado será <b>finalizado</b>. ${esc(c.solicitante)} precisa abrir um novo chamado no setor correto. Explique no chat qual é o setor.`, field:'none', nomes: nomesSetor(c.setor), okLabel: sac ? 'Devolver ao SAC' : 'Encerrar' });
+    const dono = donoTxt(c);
+    const r = await ask({ title:'Não pertence ao setor', label: sac ? `O chamado volta para o ${esc(dono)} redirecionar ao setor correto.` : `O chamado será <b>finalizado</b>. ${esc(c.solicitante)} precisa abrir um novo chamado no setor correto. Explique no chat qual é o setor.`, field:'none', nomes: nomesSetor(c.setor), okLabel: sac ? `Devolver ao ${dono}` : 'Encerrar' });
     if(!r) return;
-    if(sac) mudar({ status:'Devolvido', motivo_encerramento:'nao_pertence', devolvido_por: r.nome, devolvido_em: iso(now()) }, 'Em andamento', 'Não pertence ao setor · devolvido ao SAC', r.nome, 'set');
+    if(sac) mudar({ status:'Devolvido', motivo_encerramento:'nao_pertence', devolvido_por: r.nome, devolvido_em: iso(now()) }, 'Em andamento', `Não pertence ao setor · devolvido ao ${dono}`, r.nome, 'set');
     else mudar({ status:'Finalizado', motivo_encerramento:'nao_pertence', finalizado_por: r.nome, finalizado_em: iso(now()) }, 'Em andamento', 'Não pertence ao setor · chamado finalizado', r.nome, 'set');
   },
   async aguardar(){
-    const c = S.open, quem = voltaAoSac(c) ? 'SAC' : 'solicitante';
+    const c = S.open, quem = donoTxt(c) || 'solicitante';
     const r = await ask({ title:`Aguardando ${quem}`, label:`A pergunta vai para o ${quem} e o SLA fica pausado até a resposta.`, field:'none', nomes: nomesSetor(c.setor), okLabel:'Confirmar' });
     if(r) mudar({ status:'Aguardando' }, 'Em andamento', `Aguardando ${quem}`, r.nome, 'set');
   },
@@ -916,7 +956,7 @@ const ACOES = {
   async reenviar(){
     const c = S.open;
     const r = await ask({ title:'Devolver ao setor', label:`O chamado volta para o ${esc(SETORES[c.setor])}. Explique no chat o que ainda falta.`, field:'none', nomes: nomesSolicitante(c), okLabel:'Devolver ao setor' });
-    if(r) mudar({ status:'Em andamento', motivo_encerramento: null }, 'Devolvido', 'Devolvido ao setor pelo SAC', r.nome, 'sol');
+    if(r) mudar({ status:'Em andamento', motivo_encerramento: null }, 'Devolvido', `Devolvido ao setor pelo ${donoTxt(c) || 'solicitante'}`, r.nome, 'sol');
   },
   async finalizar(){
     const c = S.open;
@@ -925,15 +965,32 @@ const ACOES = {
   },
   async reabrir(){
     const c = S.open;
-    const r = await ask({ title:'Reabrir chamado', label:`O chamado volta para o ${esc(SETORES[c.setor])} e o SLA continua de onde parou. Por que está reabrindo?`, required:true, nomes: nomesSolicitante(c), okLabel:'Reabrir' });
+    const r = await ask({ title:'Reabrir chamado', label:`O chamado volta para ${c.destinatario ? esc(c.destinatario) : 'o ' + esc(SETORES[c.setor])}${c.destinatario ? '' : ' e o SLA continua de onde parou'}. Por que está reabrindo?`, required:true, nomes: nomesSolicitante(c), okLabel:'Reabrir' });
     if(!r) return;
-    mudar({ status:'Em andamento', motivo_encerramento: null, finalizado_por: null, finalizado_em: null, reaberturas: (c.reaberturas || 0) + 1 }, 'Finalizado', `Chamado reaberto (${(c.reaberturas || 0) + 1}ª vez)`, r.nome, 'sol', 'Motivo da reabertura: ' + r.texto);
+    mudar({ status: c.destinatario ? 'Aberto' : 'Em andamento', motivo_encerramento: null, finalizado_por: null, finalizado_em: null, reaberturas: (c.reaberturas || 0) + 1 }, 'Finalizado', `Chamado reaberto (${(c.reaberturas || 0) + 1}ª vez)`, r.nome, 'sol', 'Motivo da reabertura: ' + r.texto);
   },
   async cancelar(){
     const c = S.open, set = souSetor(c);
     const r = await ask({ title:'Cancelar chamado', label:'Motivo do cancelamento (obrigatório):', required:true, nomes: set ? nomesSetor(c.setor) : nomesSolicitante(c), okLabel:'Cancelar chamado', danger:true });
     if(r) mudar({ status:'Cancelado', cancelado_por: r.nome, cancelado_em: iso(now()), motivo_cancelamento: r.texto }, c.status, 'Chamado cancelado', r.nome, set ? 'set' : 'sol');
   },
+  // ----- chamado para pessoa -----
+  async pesResolver(){
+    const c = S.open, dono = donoTxt(c);
+    const r = await ask({ title:'Demanda resolvida', label:`O chamado volta para o ${esc(dono)} dar continuidade. As informações ficam no chat.`, field:'none', nomes: [c.destinatario], okLabel:`Devolver ao ${dono}` });
+    if(r) mudar({ status:'Devolvido', motivo_encerramento:'resolvida', devolvido_por: r.nome, devolvido_em: iso(now()) }, 'Aberto', `Demanda resolvida · devolvido ao ${dono}`, r.nome, 'set');
+  },
+  async pesNao(){
+    const c = S.open, dono = donoTxt(c);
+    const r = await ask({ title:'Não é comigo', label:`O chamado volta para o ${esc(dono)}, que pode enviar para a pessoa certa. Se souber quem é, escreva no chat.`, field:'none', nomes: [c.destinatario], okLabel:`Devolver ao ${dono}` });
+    if(r) mudar({ status:'Devolvido', motivo_encerramento:'nao_pertence', devolvido_por: r.nome, devolvido_em: iso(now()) }, 'Aberto', `Não é comigo · devolvido ao ${dono}`, r.nome, 'set');
+  },
+  async reenviarPessoa(){
+    const c = S.open;
+    const r = await ask({ title:`Devolver para ${c.destinatario}`, label:'Explique no chat o que ainda falta.', field:'none', nomes: nomesSolicitante(c), okLabel:'Devolver' });
+    if(r) mudar({ status:'Aberto', motivo_encerramento: null, devolvido_por: null, devolvido_em: null }, 'Devolvido', `Devolvido para ${c.destinatario}`, r.nome, 'sol');
+  },
+  outraPessoa(){ abrirTransferencia('pessoa'); },
   transferir(){ abrirTransferencia('transferir'); },
   redirecionar(){ abrirTransferencia('redirecionar'); }
 };
@@ -951,17 +1008,30 @@ function opcoesTipo(sel, setor, atual = ''){
 }
 function abrirTransferencia(modo){
   const c = S.open; TR = { modo };
+  const pes = modo === 'pessoa';
+  $('#trTipoWrap').style.display = pes ? 'none' : ''; $('#trSetorLbl').textContent = pes ? 'Nova pessoa *' : 'Setor de destino *';
+  $('#trOk').textContent = pes ? 'Enviar' : 'Transferir';
+  if(pes){
+    $('#trTitle').textContent = 'Enviar para outra pessoa';
+    $('#trSub').textContent = `${c.destinatario} disse que não é com ela. Escolha quem deve receber o chamado; chat, anexos e histórico vão junto.`;
+    fillWho($('#trWho'), nomesSolicitante(c));
+    const quem = { nome: c.solicitante, setor: c.solicitante_setor };
+    $('#trSetor').innerHTML = `<option value="">Selecione…</option>` + pessoasDestino(quem, c.destinatario).map(n => `<option value="${esc(n)}">${esc(nomeLabel(n, (pessoa(n) || {}).setor))}</option>`).join('');
+    $('#trPedWrap').style.display = 'none'; $('#trUrgWrap').style.display = 'none';
+    $('#trModal').classList.add('show'); return;
+  }
   $('#trTitle').textContent = modo === 'transferir' ? 'Transferir chamado' : 'Redirecionar chamado';
   $('#trSub').textContent = modo === 'transferir'
     ? `O chamado vai para outro setor. O SLA do novo tipo conta desde a abertura (${fmtDT(c.created_at)}), e a resposta final vai direto para ${c.solicitante}.`
     : `O chamado vai para o setor correto. O SLA do novo tipo conta desde a abertura (${fmtDT(c.created_at)}).`;
-  fillWho($('#trWho'), nomesSetor('SAC'));
-  const destinos = SET_KEYS.filter(k => k !== 'SAC' && k !== c.setor);
+  fillWho($('#trWho'), modo === 'transferir' ? nomesSetor(c.setor) : nomesSolicitante(c));
+  const destinos = SET_KEYS.filter(k => k !== 'SAC' && k !== c.setor && k !== c.solicitante_setor);
   $('#trSetor').innerHTML = `<option value="">Selecione…</option>` + destinos.map(k => `<option value="${k}">${esc(SETORES[k])}</option>`).join('');
   opcoesTipo($('#trTipo'), ''); $('#trPed').value = c.pedido || ''; $('#trUrg').checked = false;
   atualizaTr(); $('#trModal').classList.add('show');
 }
 function atualizaTr(){
+  if(TR && TR.modo === 'pessoa') return;
   const setor = $('#trSetor').value, tp = tipoDe(setor, $('#trTipo').value);
   $('#trPedWrap').style.display = setor === 'FAT' ? '' : 'none';
   const pode = !!(tp && tp.permite_urgente);
@@ -976,6 +1046,18 @@ $('#trTipo').onchange = $('#trUrg').onchange = atualizaTr;
 $('#trCancel').onclick = () => $('#trModal').classList.remove('show');
 $('#trOk').onclick = async () => {
   const nome = pegaNome($('#trWho')); if(!nome) return;
+  if(TR.modo === 'pessoa'){
+    const nova = $('#trSetor').value; if(!nova){ $('#trSetor').classList.add('invalid'); return; }
+    const c = S.open, antiga = c.destinatario;
+    $('#trOk').disabled = true;
+    const { data, error } = await sb.from(T('chamados')).update({ destinatario: nova, status: 'Aberto', motivo_encerramento: null, devolvido_por: null, devolvido_em: null }).eq('id', c.id).eq('status', 'Devolvido').select();
+    $('#trOk').disabled = false;
+    if(error) return err(error);
+    if(!data.length){ toast('Este chamado foi alterado por outra pessoa.', 'bad'); return recarregar(c.id); }
+    await hist(c.id, nome, 'sol', 'status', `Enviado para ${nova} (antes: ${antiga})`);
+    $('#trModal').classList.remove('show'); toast(`Chamado enviado para ${nova}`, 'ok');
+    return recarregar(c.id);
+  }
   const setor = $('#trSetor').value, tipo = $('#trTipo').value;
   if(!setor){ $('#trSetor').classList.add('invalid'); return; }
   if(!tipo){ $('#trTipo').classList.add('invalid'); return; }
@@ -1002,7 +1084,7 @@ async function enviarMsg(){
   const t = $('#msg').value.trim(); if(!t){ $('#msg').focus(); return; }
   const n = pegaNome($('#msgWho')); if(!n) return;
   $('#btnMsg').disabled = true;
-  const r = await sb.from(T('historico')).insert(histRow(S.open.id, n, ctxPapel(), 'mensagem', t));
+  const r = await sb.from(T('historico')).insert(histRow(S.open.id, n, papelChat(S.open), 'mensagem', t));
   $('#btnMsg').disabled = false;
   if(r.error) return err(r.error);
   $('#msg').value = ''; await carregarDetalhe(S.open.id); render(); const db = $('#dBody'); db.scrollTop = db.scrollHeight;
@@ -1046,7 +1128,7 @@ $('#fileIn').onchange = async e => {
   if(!files.length || !S.open) return;
   const n = pegaNome($('#msgWho')); if(!n || !validaArquivos(files)) return;
   $('#btnAnexo').disabled = true; toast('Enviando anexo…');
-  const ok = await subirAnexos(S.open.id, files, n, ctxPapel());
+  const ok = await subirAnexos(S.open.id, files, n, papelChat(S.open));
   $('#btnAnexo').disabled = false;
   if(ok) toast(`${ok} arquivo(s) anexado(s)`, 'ok');
   await recarregar(S.open.id);
@@ -1067,22 +1149,25 @@ $('#nDoc').oninput = e => { e.target.value = maskDoc(e.target.value); $('#nDocHi
 $('#nDoc').onblur = () => { const d = dig($('#nDoc').value); if(d && !docValido(d)){ $('#nDocHint').textContent = 'CPF/CNPJ inválido'; $('#nDocHint').className = 'hint bad'; $('#nDoc').classList.add('invalid'); } };
 
 function atualizaNovo(){
-  const quem = pessoa($('#nWho').value), setor = $('#nSetor').value;
-  // pode abrir para qualquer setor, menos o seu
+  const quem = pessoa($('#nWho').value), atual = $('#nSetor').value;
+  // pode abrir para qualquer setor, menos o seu; quem é de um setor também pode abrir para uma pessoa
   const destinos = SET_KEYS.filter(k => !quem || k !== quem.setor);
-  $('#nSetor').innerHTML = `<option value="">Selecione…</option>` + destinos.map(k => `<option value="${k}" ${k === setor ? 'selected' : ''}>${esc(SETORES[k])}</option>`).join('');
-  const s2 = $('#nSetor').value;
+  const pessoas = quem && quem.setor ? pessoasDestino(quem) : [];
+  $('#nSetor').innerHTML = `<option value="">Selecione…</option><optgroup label="Setores">` + destinos.map(k => `<option value="${k}" ${k === atual ? 'selected' : ''}>${esc(SETORES[k])}</option>`).join('') + '</optgroup>' +
+    (pessoas.length ? `<optgroup label="Pessoas">` + pessoas.map(n => `<option value="P:${esc(n)}" ${'P:' + n === atual ? 'selected' : ''}>${esc(nomeLabel(n, (pessoa(n) || {}).setor))}</option>`).join('') + '</optgroup>' : '');
+  const dest = $('#nSetor').value, paraPessoa = dest.startsWith('P:');
+  const s2 = paraPessoa ? quem.setor : dest;          // para pessoa: tipos do setor de quem abre
   if(s2 !== $('#nTipo').dataset.setor){ opcoesTipo($('#nTipo'), s2); $('#nTipo').dataset.setor = s2; }
   $('#nPedWrap').style.display = s2 === 'FAT' ? '' : 'none';
   const tp = tipoDe(s2, $('#nTipo').value), pode = !!(tp && tp.permite_urgente);
   $('#nUrgWrap').style.display = pode ? '' : 'none'; if(!pode) $('#nUrg').checked = false;
-  $('#nUrgHint').textContent = $('#nUrg').checked ? `Prazo do ${SETORES[s2]}: até ${fmtDT(urgDeadline(now(), tp))}` : '';
+  $('#nUrgHint').textContent = $('#nUrg').checked ? `Prazo${paraPessoa ? '' : ' do ' + SETORES[s2]}: até ${fmtDT(urgDeadline(now(), tp))}` : '';
   $('#nObsHint').textContent = $('#nTipo').value === 'Outros assuntos' ? 'Obrigatória para Outros assuntos' : '';
 }
 ['#nWho','#nSetor','#nTipo','#nUrg'].forEach(s => $(s).onchange = atualizaNovo);
 function abrirNovo(){
-  const doSac = S.tab === 'SAC';
-  const nomes = doSac ? nomesSetor('SAC') : [...DB.pessoas].filter(p => p.ativo).map(p => p.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const doSetor = SET_KEYS.includes(S.tab);
+  const nomes = doSetor ? nomesSetor(S.tab) : [...new Set(DB.pessoas.filter(p => p.ativo).map(p => p.nome))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   fillWho($('#nWho'), nomes);
   const lembrado = ls.get('cco_meu_nome');
   if(lembrado && nomes.includes(lembrado)) $('#nWho').value = lembrado;
@@ -1099,8 +1184,9 @@ function buscarDuplicados(doc, nfs){
 $('#nSalvar').onclick = async () => {
   const n = pegaNome($('#nWho')); if(!n) return;
   addNfFromInput();
-  const setor = $('#nSetor').value, tipo = $('#nTipo').value;
-  if(!setor){ $('#nSetor').classList.add('invalid'); toast('Escolha o setor de destino', 'bad'); return; }
+  const dest = $('#nSetor').value, tipo = $('#nTipo').value, paraPessoa = dest.startsWith('P:');
+  const destinatario = paraPessoa ? dest.slice(2) : null, setor = paraPessoa ? (pessoa(n) || {}).setor : dest;
+  if(!dest){ $('#nSetor').classList.add('invalid'); toast('Escolha para quem é o chamado', 'bad'); return; }
   if(!tipo){ $('#nTipo').classList.add('invalid'); toast('Escolha o tipo de demanda', 'bad'); return; }
   const doc = dig($('#nDoc').value), obs = $('#nObs').value.trim();
   if(doc && !docValido(doc)){ $('#nDoc').classList.add('invalid'); $('#nDocHint').textContent='CPF/CNPJ inválido'; $('#nDocHint').className='hint bad'; $('#nDoc').focus(); return; }
@@ -1115,7 +1201,7 @@ $('#nSalvar').onclick = async () => {
     if(ok === null){ $('#novoModal').classList.add('show'); return; }
   }
   const btn = $('#nSalvar'); btn.disabled = true;
-  const { data: c, error } = await sb.from(T('chamados')).insert({ solicitante: n, aberto_por: n, setor, tipo, urgente: $('#nUrg').checked,
+  const { data: c, error } = await sb.from(T('chamados')).insert({ solicitante: n, aberto_por: n, setor, destinatario, tipo, urgente: $('#nUrg').checked,
     cliente_nome: $('#nNome').value.trim() || null, telefone: dig($('#nTel').value) || null, documento: doc || null,
     codigo_cliente: $('#nCod').value.trim() || null, nfs: NF.list, pedido: setor === 'FAT' ? ($('#nPed').value.trim() || null) : null, observacao: obs || null }).select().single();
   btn.disabled = false;
@@ -1125,13 +1211,13 @@ $('#nSalvar').onclick = async () => {
   await recarregar();
   if(S.tab === 'MEUS'){ ls.set('cco_meu_nome', n); renderFiltros(); }
   $('#novoModal').classList.remove('show');
-  toast(`Chamado ${c.protocolo} aberto para ${SETORES[setor]}`, 'ok');
+  toast(`Chamado ${c.protocolo} aberto para ${destinatario || SETORES[setor]}`, 'ok');
   openDetail(c.id);
 };
 
 // ---------- CSV ----------
 $('#btnCsv').onclick = () => {
-  $('#csvSub').textContent = (S.tab === 'MEUS' ? 'Todos os chamados' : S.tab === 'SAC' && S.sub === 'abertos' ? 'Chamados abertos pelo SAC' : 'Chamados do ' + SETORES[S.tab]) + '. Deixe as datas em branco para baixar tudo; a data é a de abertura.';
+  $('#csvSub').textContent = (S.tab === 'MEUS' ? (ehPara() ? 'Chamados para pessoas' : 'Todos os chamados') : ehAbertos() ? 'Chamados abertos pelo ' + SETORES[S.tab] : 'Chamados recebidos pelo ' + SETORES[S.tab]) + '. Deixe as datas em branco para baixar tudo; a data é a de abertura.';
   $('#csvModal').classList.add('show');
 };
 $('#csvCancel').onclick = () => $('#csvModal').classList.remove('show');
@@ -1145,14 +1231,15 @@ $('#csvOk').onclick = () => {
   if(ate) rows = rows.filter(c => Date.parse(c.created_at) <= Date.parse(ate + 'T23:59:59.999-03:00'));
   if(!rows.length){ toast('Nenhum chamado no período', 'bad'); return; }
   rows = [...rows].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
-  const cab = ['Protocolo','Abertura','Solicitante','Setor do solicitante','Setor atual','Transferido de','Tipo','Urgente','Prazo urgente','Cliente','CPF/CNPJ','Código','NFs','Nº pedido','Observação','Status','Motivo do encerramento','Assumido por','Assumido em','Devolvido em','Devolvido por','Finalizado em','Finalizado por','Cancelado em','Cancelado por','Motivo do cancelamento','Reaberturas','SLA (h)','Tempo consumido (h)','Situação do SLA'];
-  const linhas = rows.map(c => { const s = slaInfo(c); return [c.protocolo, fmtDT(c.created_at), c.solicitante, c.solicitante_setor ? SETORES[c.solicitante_setor] : '', SETORES[c.setor], c.transferido_de ? SETORES[c.transferido_de] : '', c.tipo, c.urgente ? 'Sim' : 'Não', c.urgente ? fmtDT(c.sla_vence_em) : '',
+  const cab = ['Protocolo','Abertura','Solicitante','Setor do solicitante','Setor atual','Para (pessoa)','Transferido de','Tipo','Urgente','Prazo urgente','Cliente','CPF/CNPJ','Código','NFs','Nº pedido','Observação','Status','Motivo do encerramento','Assumido por','Assumido em','Devolvido em','Devolvido por','Finalizado em','Finalizado por','Cancelado em','Cancelado por','Motivo do cancelamento','Reaberturas','SLA (h)','Tempo consumido (h)','Situação do SLA'];
+  const linhas = rows.map(c => { const s = slaInfo(c); return [c.protocolo, fmtDT(c.created_at), c.solicitante, c.solicitante_setor ? SETORES[c.solicitante_setor] : '', SETORES[c.setor], c.destinatario || '', c.transferido_de ? SETORES[c.transferido_de] : '', c.tipo, c.urgente ? 'Sim' : 'Não', c.urgente ? fmtDT(c.sla_vence_em) : '',
     c.cliente_nome, maskDoc(c.documento), c.codigo_cliente, (c.nfs || []).join(', '), c.pedido, c.observacao, statusTxt(c),
     c.motivo_encerramento === 'nao_pertence' ? 'Não pertence ao setor' : c.motivo_encerramento === 'resolvida' ? 'Demanda resolvida' : '',
     c.em_andamento_por, fmtDT(c.em_andamento_em), fmtDT(c.devolvido_em), c.devolvido_por, fmtDT(c.finalizado_em), c.finalizado_por, fmtDT(c.cancelado_em), c.cancelado_por, c.motivo_cancelamento,
-    c.reaberturas || 0, c.urgente ? '' : c.sla_horas, horasBR(s.cons), SLA_NOME[s.cat]].map(csvCell).join(';'); });
+    c.reaberturas || 0, c.urgente || c.destinatario ? '' : c.sla_horas, horasBR(s.cons), SLA_NOME[s.cat]].map(csvCell).join(';'); });
   const csv = '﻿' + [cab.join(';'), ...linhas].join('\r\n');
-  const nome = S.tab === 'MEUS' ? 'todos' : S.tab === 'SAC' && S.sub === 'abertos' ? 'abertos_pelo_sac' : SETORES[S.tab].toLowerCase().replace(/[^a-z]+/g, '_');
+  const slug = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, '_');
+  const nome = S.tab === 'MEUS' ? (ehPara() ? 'para_pessoas' : 'todos') : (ehAbertos() ? 'abertos_pelo_' : 'recebidos_') + slug(SETORES[S.tab]);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   a.download = `chamados_${nome}${de || ate ? `_${de || 'inicio'}_a_${ate || 'hoje'}` : ''}.csv`;
@@ -1207,12 +1294,12 @@ const rotuloBalde = (k, g) => g === 'mes' ? MESES[+k.slice(5, 7) - 1] + '/' + k.
 // chamados do Financeiro que contam como demanda
 function baseDash(){
   const ignora = $('#dIgnora').checked;
-  return DB.chamados.filter(c => c.setor === 'FIN' && (!ignora || (c.status !== 'Cancelado' && c.motivo_encerramento !== 'nao_pertence')))
+  return DB.chamados.filter(c => c.setor === 'FIN' && !c.destinatario && (!ignora || (c.status !== 'Cancelado' && c.motivo_encerramento !== 'nao_pertence')))
     .map(c => ({ c, dia: diaBR(Date.parse(c.created_at)) }));
 }
 const noPeriodo = (rows, de, ate) => rows.filter(r => r.dia >= de && r.dia <= ate);
 function contaTipos(rows){ const m = new Map(); rows.forEach(r => m.set(r.c.tipo || '(sem tipo)', (m.get(r.c.tipo || '(sem tipo)') || 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'pt-BR')); }
-const tiposFin = () => [...new Set(DB.tipos.filter(t => t.setor === 'FIN').map(t => t.tipo).concat(DB.chamados.filter(c => c.setor === 'FIN').map(c => c.tipo)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+const tiposFin = () => [...new Set(DB.tipos.filter(t => t.setor === 'FIN').map(t => t.tipo).concat(DB.chamados.filter(c => c.setor === 'FIN' && !c.destinatario).map(c => c.tipo)).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 // cor fixa por tipo enquanto estiver selecionado (a cor segue o tipo, não a posição)
 function corDo(tipo){
   if(D.cor[tipo]) return D.cor[tipo];
@@ -1258,7 +1345,7 @@ function renderDash(){
   const [de, ate] = periodo();
   const g = $('#dGrupo').dataset.g || 'semana';
   const base = baseDash(), rows = noPeriodo(base, de, ate);
-  const todosFin = DB.chamados.filter(c => c.setor === 'FIN');
+  const todosFin = DB.chamados.filter(c => c.setor === 'FIN' && !c.destinatario);
   D.primeiroDia = todosFin.length ? todosFin.reduce((m, c) => { const x = diaBR(Date.parse(c.created_at)); return x < m ? x : m; }, '9999') : null;
   const uteis = Math.max(1, uteisComDados(de, ate));
   const tipos = contaTipos(rows), total = rows.length;
@@ -1524,15 +1611,20 @@ function onRt(tabela, p){
   }, 700);
 }
 function avisos(antes, depois, msgs){
-  const setor = ctxSetor(), meu = S.tab === 'MEUS' ? $('#fSol').value : '';
+  const setor = SET_KEYS.includes(S.tab) ? S.tab : null, meu = S.tab === 'MEUS' ? ($('#fSol').value || meuNome()) : '';
   depois.forEach(c => {
     const old = antes.find(x => x.id === c.id);
     if(!old){
-      if(setor && ctxPapel() === 'set' && c.setor === setor) toast(`Novo chamado${c.urgente ? ' URGENTE' : ''}: ${c.protocolo}`, c.urgente ? 'urg' : 'info', 8000);
+      if(setor && !c.destinatario && c.setor === setor) toast(`Novo chamado${c.urgente ? ' URGENTE' : ''}: ${c.protocolo}`, c.urgente ? 'urg' : 'info', 8000);
+      if(meu && c.destinatario === meu) toast(`Novo chamado para você${c.urgente ? ' (URGENTE)' : ''}: ${c.protocolo}`, c.urgente ? 'urg' : 'info', 10000);
       return;
     }
-    if(old.setor !== c.setor && setor && ctxPapel() === 'set' && c.setor === setor) toast(`Chamado transferido para você: ${c.protocolo}`, c.urgente ? 'urg' : 'info', 8000);
-    if(meu && c.solicitante === meu && old.status !== c.status && ['Aguardando','Finalizado','Devolvido'].includes(c.status))
+    if(setor && old.setor !== c.setor && c.setor === setor && !c.destinatario) toast(`Chamado transferido para você: ${c.protocolo}`, c.urgente ? 'urg' : 'info', 8000);
+    if(setor && c.solicitante_setor === setor && old.status !== c.status && ['Devolvido','Aguardando'].includes(c.status))
+      toast(`${c.status === 'Devolvido' ? 'Chamado respondido' : 'Pergunta no chamado'}: ${c.protocolo}`, 'info', 8000);
+    if(meu && c.destinatario === meu && c.status === 'Aberto' && (old.status !== 'Aberto' || old.destinatario !== meu))
+      toast(`Chamado para você: ${c.protocolo}`, c.urgente ? 'urg' : 'info', 10000);
+    if(meu && !c.solicitante_setor && c.solicitante === meu && old.status !== c.status && ['Aguardando','Finalizado','Devolvido'].includes(c.status))
       toast(`Seu chamado ${c.protocolo}: ${statusTxt(c)}`, 'info', 8000);
   });
   if(meu) msgs.forEach(m => { const c = depois.find(x => x.id === m.chamado_id); if(c && c.solicitante === meu) toast(`Nova resposta no seu chamado ${c.protocolo}`, 'info', 8000); });
